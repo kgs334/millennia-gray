@@ -26,7 +26,7 @@
 <figure class="chart" style="--c:{color}">
 	<figcaption>
 		<strong>{chart.title}</strong>
-		{#if chart.reacts}<span class="live">Moves with the controls</span>{/if}
+		{#if chart.reacts}<span class="live">Live: moves with “What if…?”</span>{/if}
 	</figcaption>
 
 	{#if chart.type === "line"}
@@ -62,36 +62,47 @@
 <style>
 	.chart {
 		margin: 0;
-		padding-top: 0.6rem;
-		border-top: 3px solid var(--ink);
+		padding: 0 var(--s2) var(--s2);
+		background: var(--card);
+		box-shadow: 6px 6px 0 rgb(0 0 0 / 0.15);
 		font-family: var(--font-ui);
 	}
 	figcaption {
 		display: grid;
-		gap: 0.1rem;
-		margin-bottom: 0.9rem;
-		line-height: 1.25;
+		gap: 6px;
+		margin: 0 calc(-1 * var(--s2)) var(--s2);
+		padding: var(--s1) var(--s2) 10px;
+		background: var(--night);
+		color: #fff;
+		line-height: 1.1;
 	}
 	figcaption strong {
-		font: 700 1.15rem/1.2 var(--font-head);
+		font: 400 1.35rem/1.1 var(--font-head);
+		text-transform: uppercase;
 	}
 	.live {
-		font-size: 0.8125rem;
-		color: var(--ink-soft);
+		justify-self: start;
+		padding: 3px 6px 1px;
+		background: var(--highlight);
+		color: var(--ink);
+		font: 400 0.85rem var(--font-head);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
 	}
 	.bars {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 0.45rem;
+		gap: var(--s1);
 	}
 	.bars li {
 		display: grid;
-		grid-template-columns: minmax(5.5em, 8.5em) minmax(0, 1fr) 3.2em;
-		gap: 0.6rem;
+		grid-template-columns: minmax(5.5em, 8.5em) minmax(0, 1fr) 3.4em;
+		gap: 12px;
 		align-items: center;
-		font-size: 0.9375rem;
+		font-weight: 700;
+		font-size: 0.95rem;
 	}
 	.lab {
 		overflow: hidden;
@@ -99,18 +110,18 @@
 		white-space: nowrap;
 	}
 	.track {
-		height: 18px;
-		background: radial-gradient(circle, #0000002a 1px, transparent 1.4px) 0 0 / 5px 5px;
+		height: 22px;
+		background: var(--paper);
 	}
 	.fill {
 		display: block;
 		height: 100%;
 		background: var(--c);
-		transition: width 450ms cubic-bezier(0.3, 0.7, 0.4, 1);
+		transition: width 450ms cubic-bezier(0.3, 1.4, 0.5, 1);
 	}
 	.val {
 		text-align: right;
-		font-weight: 700;
+		font: 400 1.2rem var(--font-head);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
@@ -118,26 +129,26 @@
 		display: block;
 	}
 	.grid {
-		stroke: var(--halftone);
-		stroke-dasharray: 2 3;
+		stroke: #bdbcb6;
+		stroke-dasharray: 3 3;
 	}
 	.tick {
-		font: 12px var(--font-ui);
+		font: 700 12px var(--font-ui);
 		fill: var(--ink-soft);
 	}
 	.ln {
 		fill: none;
 		stroke: var(--c);
-		stroke-width: 3;
+		stroke-width: 4;
 	}
 	.pt {
-		fill: var(--paper);
-		stroke: var(--c);
+		fill: var(--card);
+		stroke: var(--ink);
 		stroke-width: 2.5;
 	}
 	.src {
-		margin: 0.6rem 0 0;
-		font: italic 0.8125rem var(--font-text);
+		margin: var(--s2) 0 0;
+		font: 700 0.8125rem var(--font-ui);
 		color: var(--ink-soft);
 	}
 	@media (prefers-reduced-motion: reduce) {

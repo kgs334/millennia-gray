@@ -6,37 +6,37 @@
 export const foundations = {
 	care: {
 		label: "Care / harm",
-		color: "#e2725b",
+		color: "#e8336d",
 		blurb: "You talked about hurting or protecting someone.",
 		stems: ["hurt", "harm", "pain", "suffer", "kill", "die", "dead", "death", "protect", "safe", "care", "kind", "cruel", "sick", "health", "child", "kid", "baby", "save", "help"]
 	},
 	fairness: {
 		label: "Fairness",
-		color: "#d9a426",
+		color: "#d96d00",
 		blurb: "You talked about what people deserve or are owed.",
 		stems: ["fair", "unfair", "equal", "deserv", "cheat", "justic", "justif", "earn", "owe", "steal", "stole", "lie", "lying", "honest", "price", "cost", "money", "rich", "poor"]
 	},
 	loyalty: {
 		label: "Loyalty",
-		color: "#4f8a5b",
+		color: "#1f8a4c",
 		blurb: "You talked about family, friends or betrayal.",
 		stems: ["family", "loyal", "betray", "friend", "sister", "brother", "mom", "dad", "mother", "father", "partner", "wife", "husband", "together", "trust", "support"]
 	},
 	authority: {
 		label: "Authority",
-		color: "#3f6fb5",
+		color: "#0057d9",
 		blurb: "You talked about rules, laws or respect.",
 		stems: ["law", "illegal", "legal", "rule", "police", "crime", "boss", "job", "respect", "tradition", "duty", "obey", "consequen", "punish", "role", "responsib"]
 	},
 	sanctity: {
 		label: "Sanctity",
-		color: "#8a5aa8",
+		color: "#7b2cbf",
 		blurb: "You talked about purity, disgust or something sacred.",
 		stems: ["disgust", "gross", "pure", "sacred", "sinful", "god", "holy", "dirty", "offensive", "vile"]
 	},
 	liberty: {
 		label: "Liberty",
-		color: "#2a9d9f",
+		color: "#00858d",
 		blurb: "You talked about freedom or the right to choose.",
 		stems: ["free", "choice", "choose", "control", "own", "independ", "consent", "allow", "change", "grow", "privacy", "personal"]
 	}

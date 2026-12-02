@@ -20,6 +20,8 @@
 		reveal = false,
 		zoom = 0.3, // share of the drawing's width the camera shows
 		player = $bindable(null), // { x, y } in drawing coordinates; kept between screens
+		insets = { top: 0, right: 0, bottom: 0, left: 0 }, // px kept clear of overlays at the zoom-out
+		hudTop = 12, // px from the top where the HUD labels start (below any header)
 		onopen = () => {}
 	} = $props();
 
@@ -68,8 +70,8 @@
 			el("circle", { cx: u / 4, cy: u / 4, r: u * r, fill: color }, p);
 			el("circle", { cx: (3 * u) / 4, cy: (3 * u) / 4, r: u * r, fill: color }, p);
 		};
-		dots("ga-gray", "var(--halftone)", 0.3);
-		dots("ga-locked", "var(--ink)", 0.36);
+		dots("ga-gray", "#6f6e6a", 0.28);
+		dots("ga-locked", "#26262a", 0.4);
 		colors.forEach((c, i) => {
 			dots(`ga-${i}-1`, c, 0.27);
 			const lines = tile(`ga-${i}-2`, 45);
@@ -85,7 +87,7 @@
 
 	function fillFor(i) {
 		const a = answers[i];
-		if (a) return a.optionIndex === 0 ? colors[i] : `url(#ga-${i}-${Math.min(3, a.optionIndex)})`;
+		if (a) return colors[i];
 		return locked[i] ? "url(#ga-locked)" : "url(#ga-gray)";
 	}
 
@@ -151,7 +153,8 @@
 	function drawBadges() {
 		if (!badgeG) return;
 		badgeG.innerHTML = "";
-		const s = (world[2] * zoom) / 42;
+		const ppu = (box?.clientWidth || 800) / (world[2] * zoom); // screen px per drawing unit
+		const s = Math.max((world[2] * zoom) / 42, 15 / ppu);
 		regions.forEach((r, i) => {
 			if (answers[i]) return;
 			const g = el("g", { transform: `translate(${r.center.x} ${r.center.y})` }, badgeG);
@@ -161,7 +164,7 @@
 				el("circle", { cx: 0, cy: s * 0.45, r: s * 0.22, fill: "var(--ink)" }, g);
 			} else {
 				el("circle", { r: s * 1.1, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": s * 0.15 }, g);
-				const t = el("text", { "text-anchor": "middle", dy: "0.35em", "font-size": s * 1.3, "font-weight": 900, "font-family": "Playfair Display, Georgia, serif", fill: "var(--ink)" }, g);
+				const t = el("text", { "text-anchor": "middle", dy: "0.35em", "font-size": s * 1.3, "font-weight": 900, "font-family": "Anton, Impact, sans-serif", fill: "var(--ink)" }, g);
 				t.textContent = i + 1;
 			}
 		});
@@ -199,7 +202,7 @@
 			(a, b) => +a.id.split("-")[1] - +b.id.split("-")[1]
 		);
 		miniCam = el("rect", { fill: "none", stroke: "var(--ink)", "stroke-width": world[2] / 150 }, mini);
-		miniDot = el("circle", { r: world[2] / 45, fill: "var(--red)", stroke: "var(--paper)", "stroke-width": world[2] / 200 }, mini);
+		miniDot = el("circle", { r: world[2] / 45, fill: "var(--night)", stroke: "var(--highlight)", "stroke-width": world[2] / 200 }, mini);
 
 		// geometry: map each region's own coordinates to the drawing's
 		svg.setAttribute("viewBox", world.join(" "));
@@ -213,10 +216,11 @@
 		});
 
 		// player marker
-		const s = (world[2] * zoom) / 62;
+		const ppu = (box.clientWidth || 800) / (world[2] * zoom);
+		const s = Math.max((world[2] * zoom) / 62, 13 / ppu); // stays tappable-size on small screens
 		playerG = el("g", { class: "player", "pointer-events": "none" }, svg);
-		el("circle", { r: s * 2.4, fill: "var(--red)", opacity: 0.18, class: "pulse" }, playerG);
-		el("path", { d: `M ${s * 1.6} 0 L ${-s * 1.1} ${s * 1.15} L ${-s * 0.55} 0 L ${-s * 1.1} ${-s * 1.15} Z`, fill: "var(--red)", stroke: "var(--paper)", "stroke-width": s * 0.3, "stroke-linejoin": "round" }, playerG);
+		el("circle", { r: s * 2.4, fill: "var(--highlight)", opacity: 0.35, class: "pulse" }, playerG);
+		el("path", { d: `M ${s * 1.6} 0 L ${-s * 1.1} ${s * 1.15} L ${-s * 0.55} 0 L ${-s * 1.1} ${-s * 1.15} Z`, fill: "var(--night)", stroke: "var(--highlight)", "stroke-width": s * 0.3, "stroke-linejoin": "round" }, playerG);
 
 		// start where the reader left off, or in the first area
 		pos = player
@@ -448,15 +452,19 @@
 		badgeG?.setAttribute("opacity", 0);
 		const from = [cam.x - cam.w / 2, cam.y - cam.h / 2, cam.w, cam.h];
 		const r = box.getBoundingClientRect();
-		// fit the whole drawing in the box
-		const aspect = r.height / Math.max(1, r.width);
-		let w = world[2],
-			h = world[2] * aspect;
-		if (h < world[3]) {
-			h = world[3];
-			w = h / aspect;
-		}
-		const to = [world[0] + world[2] / 2 - w / 2, world[1] + world[3] / 2 - h / 2, w, h];
+		// fit the whole drawing in the part of the box not covered by overlays
+		const ins = { top: 0, right: 0, bottom: 0, left: 0, ...insets };
+		const availW = Math.max(80, r.width - ins.left - ins.right);
+		const availH = Math.max(80, r.height - ins.top - ins.bottom);
+		const scale = Math.min(availW / world[2], availH / world[3]) * 0.92; // px per unit
+		const w = r.width / scale,
+			h = r.height / scale;
+		const to = [
+			world[0] + world[2] / 2 - (ins.left + availW / 2) / scale,
+			world[1] + world[3] / 2 - (ins.top + availH / 2) / scale,
+			w,
+			h
+		];
 		const interp = interpolate(from, to);
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			svg.setAttribute("viewBox", to.join(" "));
@@ -481,6 +489,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
 	class="game"
+	style:--hud-top="{hudTop}px"
 	class:ended={playing !== true}
 	bind:this={box}
 	tabindex="0"
@@ -498,14 +507,14 @@
 				<div class="waypoint" bind:this={arrowEl} aria-hidden="true">
 					<span class="arrow"></span>
 				</div>
-				<p class="wp-label">Next open area: <b>{waypoint}</b></p>
+				<p class="wp-label"><b>{waypoint}</b></p>
 			{:else}
 				<div class="waypoint hidden" bind:this={arrowEl}></div>
 			{/if}
 
 			<div class="prompt" aria-live="polite">
 				{#if bump}
-					<span class="msg locked-msg">{bump}</span>
+					<span class="msg locked-msg"><span class="lm">{bump}</span></span>
 				{:else if canOpen}
 					<span class="msg">
 						<b>{labels[here]}</b>
@@ -544,7 +553,6 @@
 		height: 100%;
 		overflow: hidden;
 		background: var(--paper);
-		border: 2px solid var(--ink);
 		outline: none;
 		touch-action: none;
 		user-select: none;
@@ -552,10 +560,9 @@
 		cursor: crosshair;
 	}
 	.game:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--focus);
+		box-shadow: none;
 	}
 	.game.ended {
-		border-color: transparent;
 		box-shadow: none;
 		cursor: default;
 	}
@@ -606,15 +613,15 @@
 	}
 	.minimap {
 		position: absolute;
-		left: 12px;
-		bottom: 12px;
-		width: clamp(76px, 18%, 150px);
+		left: var(--gutter, 16px);
+		bottom: var(--s2, 16px);
+		width: clamp(84px, 16%, 150px);
 		aspect-ratio: 1;
-		border: 2px solid var(--ink);
+		border: 4px solid var(--night);
 		border-radius: 50%;
-		background: var(--paper);
+		background: var(--card);
 		overflow: hidden;
-		box-shadow: 3px 3px 0 var(--ink);
+		box-shadow: 6px 6px 0 rgb(0 0 0 / 0.25);
 	}
 	.minimap.gone {
 		display: none;
@@ -633,13 +640,13 @@
 		position: absolute;
 		left: 0;
 		top: 0;
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		background: var(--ink);
-		box-shadow: 2px 2px 0 var(--red);
+		background: var(--night);
+		border: 3px solid var(--highlight);
 	}
 	.waypoint.hidden {
 		display: none;
@@ -647,85 +654,126 @@
 	.arrow {
 		width: 0;
 		height: 0;
-		border-left: 14px solid var(--paper);
+		border-left: 14px solid var(--highlight);
 		border-top: 8px solid transparent;
 		border-bottom: 8px solid transparent;
 		transform: rotate(var(--ang, 0rad));
 	}
 	.wp-label {
 		position: absolute;
-		top: 10px;
-		right: 12px;
+		top: var(--hud-top);
+		left: 50%;
+		transform: translateX(-50%);
 		margin: 0;
-		padding: 4px 10px;
-		background: var(--paper);
-		border: 1.5px solid var(--ink);
-		font-size: 0.875rem;
+		padding: 0;
+		display: flex;
+		white-space: nowrap;
+		font: 700 0.95rem/1 var(--font-ui);
+		box-shadow: 4px 4px 0 rgb(0 0 0 / 0.25);
+	}
+	.wp-label::before {
+		content: "Next";
+		padding: 7px 10px 5px;
+		background: var(--highlight);
+		color: var(--ink);
+		font: 400 1rem/1 var(--font-head);
+		text-transform: uppercase;
+	}
+	.wp-label {
+		background: var(--night);
+		color: #fff;
+	}
+	.wp-label b {
+		padding: 7px 10px 5px;
+		font: 400 1rem/1 var(--font-head);
+		text-transform: uppercase;
+		color: #fff;
 	}
 	.prompt {
 		position: absolute;
 		left: 50%;
-		bottom: 14px;
+		bottom: var(--s3, 24px);
 		transform: translateX(-50%);
-		max-width: calc(100% - 24px);
+		max-width: calc(100% - 2 * var(--s2, 16px));
 	}
 	.msg {
 		display: inline-flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 6px 6px 6px 14px;
-		background: var(--ink);
-		color: var(--paper);
-		font-size: 1rem;
+		align-items: stretch;
+		background: var(--night);
+		color: #fff;
+		font: 400 1.5rem/1 var(--font-head);
+		text-transform: uppercase;
 		white-space: nowrap;
-		box-shadow: 4px 4px 0 var(--red);
+		box-shadow: 6px 6px 0 rgb(0 0 0 / 0.25);
 		animation: rise 200ms ease-out;
 	}
+	.msg > b {
+		display: flex;
+		align-items: center;
+		padding: 4px var(--s2, 16px) 0;
+		font-weight: 400;
+	}
 	.locked-msg {
-		padding: 8px 14px;
+		display: grid;
 		white-space: normal;
-		background: var(--paper);
+		background: var(--card);
 		color: var(--ink);
-		border: 2px dashed var(--ink);
-		box-shadow: none;
+		border: 0;
+		font: 700 1rem/1.35 var(--font-ui);
+		text-transform: none;
+		max-width: 340px;
+	}
+	.locked-msg::before {
+		content: "Under wraps";
+		padding: 5px 12px 3px;
+		background: var(--night);
+		color: #fff;
+		font: 400 1.15rem/1.2 var(--font-head);
+		text-transform: uppercase;
+	}
+	.lm {
+		padding: 8px 12px 10px;
 	}
 	.open {
 		pointer-events: auto;
-		min-height: 40px;
-		padding: 0 0.8rem;
+		display: flex;
+		align-items: center;
+		gap: var(--s1, 8px);
+		min-height: 48px;
+		padding: 4px var(--s2, 16px) 0;
 		border: 0;
-		background: var(--red);
-		color: #fff;
-		font: 700 1rem var(--font-ui);
+		background: var(--highlight);
+		color: var(--ink);
+		font: 400 1.4rem/1 var(--font-head);
+		text-transform: uppercase;
 		cursor: pointer;
 	}
 	kbd {
-		margin-left: 0.3rem;
-		padding: 0 5px;
-		border: 1px solid #fff9;
-		border-radius: 3px;
-		font: 0.75rem var(--font-ui);
+		padding: 2px 5px;
+		border: 1.5px solid var(--ink);
+		font: 700 0.75rem var(--font-ui);
+		text-transform: none;
 	}
 	.dpad {
 		position: absolute;
-		right: 12px;
-		bottom: 12px;
+		right: var(--gutter, 16px);
+		bottom: var(--s2, 16px);
 		display: none;
-		grid-template-columns: repeat(3, 44px);
-		grid-template-rows: repeat(3, 44px);
-		gap: 2px;
+		grid-template-columns: repeat(3, 46px);
+		grid-template-rows: repeat(3, 46px);
+		gap: 3px;
 		pointer-events: auto;
 	}
 	.dpad button {
-		border: 2px solid var(--ink);
-		background: var(--paper);
-		color: var(--ink);
+		border: 0;
+		background: var(--night);
+		color: #fff;
 		font-size: 0.9rem;
 		touch-action: none;
 	}
 	.dpad button:active {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--highlight);
+		color: var(--ink);
 	}
 	.d-up {
 		grid-area: 1 / 2;
@@ -745,7 +793,7 @@
 		}
 		.prompt {
 			bottom: auto;
-			top: 52px;
+			top: calc(var(--hud-top) + 44px);
 		}
 		kbd {
 			display: none;

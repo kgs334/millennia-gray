@@ -6,12 +6,16 @@
 // Scenario i (0-based) is opened by clicking region-(i+1) on the map.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// "verdict": each map area fills with the color of your answer on the blue (lenient) to red (harsh) scale.
+// "area": each map area always fills with its own `color` below.
+export const COLOR_BY = "verdict";
+
 export const intro = {
 	title: "Red, Blue, and Millennia Gray",
-	dek: "Every gray area on this map is a moral dilemma. Click one to make the call.",
-	edition: "A field guide to America’s moral gray areas",
+	dek: "Every gray area on this map is a moral dilemma. Find one, make the call, explain yourself.",
+	edition: "Five dilemmas. You’re the judge, and you’re being judged.",
 	finished:
-		"You’ve filled in every gray area. Placeholder: one or two sentences on what the full picture means. TK."
+		"Placeholder: one or two sentences on what the full picture means, and how readers like you compare. TK."
 };
 
 export const scenarios = [
@@ -23,29 +27,30 @@ export const scenarios = [
 		title: "The medicine",
 		// Each area fills with its own ink color. Each answer gets its own print
 		// texture (solid, dots, lines, crosshatch), in the order of `options`.
-		color: "#d1312f",
-		// Which old-media look this scenario screen borrows:
-		// "newspaper" | "tvguide" | "forum" | "magazine" | "feed"
-		era: "newspaper",
-		eraLabel: "Front page, 1938",
+		color: "#e4002b",
+		// Tabloid cover lines for the scenario screen: a starburst kicker and a big headline.
+		kicker: "Shock!",
+		headline: "Desperate parent’s midnight pharmacy raid",
 		// Put image files in /static/illustrations/ and set e.g. "illustrations/medicine.png".
 		// null shows a placeholder box.
 		illustration: null,
 		prompt:
 			"A parent can’t afford the medicine their sick child needs. The pharmacist won’t lower the price. Late one night, the parent breaks in and takes it.",
+		// Each answer's `lean`: -1 = let it slide (blue), 0 = right in the gray, 1 = throw the book (red).
+		// Its map area fills with that color.
 		options: [
 			{
-				id: "a",
+				id: "a", lean: -1,
 				label: "That’s justified",
 				blurb: "You sided with breaking the rule. Placeholder: what share of people in the data made the same call, and who they were. TK."
 			},
 			{
-				id: "b",
+				id: "b", lean: 0,
 				label: "Wrong, but I understand it",
 				blurb: "You called it wrong but forgivable, the textbook gray area. Placeholder: how many people in the data landed here too. TK."
 			},
 			{
-				id: "c",
+				id: "c", lean: 1,
 				label: "That’s still wrong",
 				blurb: "You held the line on the law. Placeholder: what share of people in the data made the same call, and who they were. TK."
 			}
@@ -82,17 +87,17 @@ export const scenarios = [
 		requires: ["medicine"],
 		question: "What are examples of morally gray characters in media?",
 		title: "The antihero",
-		color: "#1f4fa3",
-		era: "tvguide",
-		eraLabel: "TV listings, 1974",
+		color: "#0057d9",
+		kicker: "TV’s bad boy",
+		headline: "Why can’t we stop rooting for him?",
 		illustration: null,
 		prompt:
 			"A TV show’s main character is a teacher who starts selling drugs to pay for cancer treatment. Five seasons later, people have died because of him. Do you still root for him?",
 		options: [
-			{ id: "a", label: "Yes, all the way", blurb: "You stuck with him to the end. Placeholder: how audience ratings held up for shows like this. TK." },
-			{ id: "b", label: "Yes, but I feel bad about it", blurb: "You kept watching with a guilty conscience. Placeholder: TK." },
-			{ id: "c", label: "I did, until a point", blurb: "You turned on him partway through. Placeholder: where audiences in the data turned on similar characters. TK." },
-			{ id: "d", label: "Never rooted for him", blurb: "You never bought it. Placeholder: TK." }
+			{ id: "a", lean: -1, label: "Yes, all the way", blurb: "You stuck with him to the end. Placeholder: how audience ratings held up for shows like this. TK." },
+			{ id: "b", lean: -0.35, label: "Yes, but I feel bad about it", blurb: "You kept watching with a guilty conscience. Placeholder: TK." },
+			{ id: "c", lean: 0.35, label: "I did, until a point", blurb: "You turned on him partway through. Placeholder: where audiences in the data turned on similar characters. TK." },
+			{ id: "d", lean: 1, label: "Never rooted for him", blurb: "You never bought it. Placeholder: TK." }
 		],
 		controls: [
 			{ id: "gender", type: "select", label: "Character’s gender", options: ["Man", "Woman"] },
@@ -124,17 +129,17 @@ export const scenarios = [
 		requires: ["medicine"],
 		question: "What actions or behaviors typically carry more moral weight?",
 		title: "The wedding",
-		color: "#e8a317",
-		era: "forum",
-		eraLabel: "Message board, 2003",
+		color: "#ff2d95",
+		kicker: "Wedding war!",
+		headline: "Sister bans boyfriend, so sibling skips the big day",
 		illustration: null,
 		prompt:
 			"Your sister is getting married but won’t let you bring your partner of three years, because she doesn’t like them. You skip the wedding.",
 		options: [
-			{ id: "a", label: "You’re not wrong", blurb: "You sided with the poster. On r/AmItheAsshole that’s ‘NTA’. Placeholder: how often wedding posts get this verdict. TK." },
-			{ id: "b", label: "You’re wrong", blurb: "You sided with the sister (‘YTA’). Placeholder: how often wedding posts get this verdict. TK." },
-			{ id: "c", label: "Everyone’s wrong here", blurb: "Your verdict was ‘ESH’: everyone sucks here. Placeholder: TK." },
-			{ id: "d", label: "No one’s wrong here", blurb: "Your verdict was ‘NAH’: no one is in the wrong. Placeholder: TK." }
+			{ id: "a", lean: -1, label: "You’re not wrong", blurb: "You sided with the poster. On r/AmItheAsshole that’s ‘NTA’. Placeholder: how often wedding posts get this verdict. TK." },
+			{ id: "b", lean: 1, label: "You’re wrong", blurb: "You sided with the sister (‘YTA’). Placeholder: how often wedding posts get this verdict. TK." },
+			{ id: "c", lean: 0.5, label: "Everyone’s wrong here", blurb: "Your verdict was ‘ESH’: everyone sucks here. Placeholder: TK." },
+			{ id: "d", lean: -0.5, label: "No one’s wrong here", blurb: "Your verdict was ‘NAH’: no one is in the wrong. Placeholder: TK." }
 		],
 		controls: [
 			{ id: "poster", type: "select", label: "Who posted the story", options: ["A woman", "A man"] },
@@ -157,16 +162,16 @@ export const scenarios = [
 		requires: ["antihero", "wedding"],
 		question: "Which groups of people are typically judged more harshly in public opinion?",
 		title: "The weekend away",
-		color: "#2a8a5c",
-		era: "magazine",
-		eraLabel: "Home magazine, 1957",
+		color: "#ffc400",
+		kicker: "Parent shamed?",
+		headline: "Jets off for the weekend and leaves the kids behind!",
 		illustration: null,
 		prompt:
 			"A parent leaves their two young kids with the grandparents for a long weekend so they can go on a trip with friends.",
 		options: [
-			{ id: "a", label: "Totally fine", blurb: "You said the trip was fine. Placeholder: whether people judged mothers and fathers differently in the data. TK." },
-			{ id: "b", label: "Fine, but not too often", blurb: "You said it’s okay once in a while. Placeholder: TK." },
-			{ id: "c", label: "Kind of selfish", blurb: "You called it selfish. Placeholder: whether people judged mothers and fathers differently in the data. TK." }
+			{ id: "a", lean: -1, label: "Totally fine", blurb: "You said the trip was fine. Placeholder: whether people judged mothers and fathers differently in the data. TK." },
+			{ id: "b", lean: 0, label: "Fine, but not too often", blurb: "You said it’s okay once in a while. Placeholder: TK." },
+			{ id: "c", lean: 1, label: "Kind of selfish", blurb: "You called it selfish. Placeholder: whether people judged mothers and fathers differently in the data. TK." }
 		],
 		controls: [
 			{ id: "parent", type: "select", label: "Who went on the trip", options: ["A mother", "A father"] },
@@ -199,16 +204,16 @@ export const scenarios = [
 		requires: ["weekend"],
 		question: "Are political and cultural events tied to what is considered ethical or acceptable?",
 		title: "The old posts",
-		color: "#7a3d9a",
-		era: "feed",
-		eraLabel: "Social feed, 2016",
+		color: "#8b2fc9",
+		kicker: "Cancelled?",
+		headline: "Star’s old posts resurface. Should they be fired?",
 		illustration: null,
 		prompt:
 			"A celebrity’s offensive posts from twelve years ago resurface. They apologize. Should they lose their job over it?",
 		options: [
-			{ id: "a", label: "Yes, there are consequences", blurb: "You said they should go. Placeholder: how that view has shifted over time. TK." },
-			{ id: "b", label: "Depends what they do next", blurb: "You said it depends on what they do now. Placeholder: TK." },
-			{ id: "c", label: "No, people change", blurb: "You said they should stay. Placeholder: how that view has shifted over time. TK." }
+			{ id: "a", lean: 1, label: "Yes, there are consequences", blurb: "You said they should go. Placeholder: how that view has shifted over time. TK." },
+			{ id: "b", lean: 0, label: "Depends what they do next", blurb: "You said it depends on what they do now. Placeholder: TK." },
+			{ id: "c", lean: -1, label: "No, people change", blurb: "You said they should stay. Placeholder: how that view has shifted over time. TK." }
 		],
 		controls: [
 			{ id: "gender", type: "select", label: "Celebrity’s gender", options: ["Woman", "Man"] },

@@ -30,8 +30,8 @@
 		width: 100%;
 		height: 100%;
 		min-height: 180px;
-		border: 2px dashed var(--ink-soft);
-		border-radius: 14px;
+		border: 2px dashed var(--halftone);
+		border-radius: 0;
 		background: var(--paper-2);
 		text-align: center;
 		font-family: var(--font-ui);
@@ -54,7 +54,8 @@
 		background: var(--paper-2);
 	}
 	.label {
-		font-weight: 600;
+		font: 400 1.2rem var(--font-head);
+		text-transform: uppercase;
 	}
 	.note {
 		font-size: 0.8125rem;

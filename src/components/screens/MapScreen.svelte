@@ -1,20 +1,17 @@
 <script>
+	// The home screen: the game map fills the window under a magazine-style
+	// header (strapline + masthead). The story list and results float on top.
+	import { onMount } from "svelte";
+	import { fly } from "svelte/transition";
 	import GameMap from "$components/GameMap.svelte";
 	import Swatch from "$components/Swatch.svelte";
-	import { intro, scenarios } from "$data/story.js";
+	import { intro, scenarios, COLOR_BY } from "$data/story.js";
+	import { leanColor, leanLabel, overall } from "$utils/verdict.js";
+	import VerdictScale from "$components/VerdictScale.svelte";
 	import { foundations } from "$data/lexicon.js";
-	import { mapOptions, SHOW_MAP_SWITCHER, CAMERA_ZOOM } from "$data/maps.js";
+	import { CAMERA_ZOOM } from "$data/maps.js";
 
-	let {
-		answers,
-		fresh,
-		mapOption,
-		mapId = $bindable(),
-		player = $bindable(),
-		onpick,
-		onrestart,
-		onsources
-	} = $props();
+	let { answers, fresh, mapOption, player = $bindable(), onpick, onrestart, onsources } = $props();
 
 	const idx = Object.fromEntries(scenarios.map((s, i) => [s.id, i]));
 	const missing = (i) => (scenarios[i].requires ?? []).filter((id) => !answers[idx[id]]);
@@ -22,10 +19,19 @@
 	const lockReasons = $derived(
 		scenarios.map((_, i) => {
 			const m = missing(i).map((id) => scenarios[idx[id]].title);
-			return m.length ? `Locked. Finish ${m.join(" and ")} first.` : "";
+			return m.length ? `Finish ${m.join(" and ")} first.` : "";
 		})
 	);
 
+	// the color each area shows: your verdict on the blue–gray–red scale (or the area's own color)
+	const colors = $derived(
+		scenarios.map((s, i) => {
+			const a = answers[i];
+			if (COLOR_BY === "verdict") return a ? leanColor(s.options[a.optionIndex].lean) : "var(--gray)";
+			return s.color;
+		})
+	);
+	const record = $derived(overall(answers, scenarios));
 	const done = $derived(answers.filter(Boolean).length);
 	const total = scenarios.length;
 	const finished = $derived(done === total);
@@ -37,269 +43,422 @@
 			.slice(0, 3)
 			.map(([key]) => foundations[key].label);
 	});
-	const today = new Date().toLocaleDateString("en-US", {
-		weekday: "long",
-		month: "long",
-		day: "numeric",
-		year: "numeric"
+	const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+	// Header height, and the space overlays take at the zoom-out, so the picture is framed around them
+	const narrow = typeof window !== "undefined" && window.innerWidth < 760;
+	const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+	const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+	const TOP = narrow ? 88 : 104;
+	const insets = narrow
+		? { top: TOP, right: 0, bottom: Math.round(vh * 0.44), left: 0 }
+		: { top: TOP, right: Math.min(400, vw * 0.34) + 32, bottom: 0, left: 0 };
+
+	let showIndex = $state(false);
+	let showResults = $state(false);
+	onMount(() => {
+		if (!finished) return;
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const t = setTimeout(() => (showResults = true), reduce ? 0 : 4000);
+		return () => clearTimeout(t);
 	});
 </script>
 
-<div class="front">
-	<header class="head">
-		<div class="ear">
-			<b>{total} gray areas inside</b>
-			<span>{finished ? "All five filled in" : "Explore the map to find them"}</span>
+<div class="mapscreen" style:--top="{TOP}px">
+	<div class="map-layer">
+		<GameMap
+			svgString={mapOption.svg}
+			{answers}
+			{fresh}
+			{locked}
+			{lockReasons}
+			{colors}
+			labels={scenarios.map((s) => s.title)}
+			reveal={finished}
+			zoom={CAMERA_ZOOM}
+			{insets}
+			hudTop={TOP + 16}
+			bind:player
+			onopen={onpick}
+		/>
+	</div>
+
+	<header class="top">
+		<div class="strapline">
+			<span class="plus"
+				><b>Plus!</b> Who gets judged harsher? · TV’s baddest antiheroes · The wedding war</span
+			>
+			<span class="issue">{today} · Issue No. 1</span>
+			<span class="tip">{finished ? "All five exposed!" : "Tap where to go, then tap Open"}</span>
 		</div>
-		<h1 class="masthead">{intro.title}</h1>
-		<div class="ear right">
-			<b>Filled in: {done} of {total}</b>
-			<span class="dots" aria-hidden="true">
-				{#each scenarios as s, i}
-					<span class="dot" style:background={answers[i] ? s.color : null}></span>
-				{/each}
-			</span>
+		<div class="mast">
+			<h1 class="logo">
+				<span class="l-red">Red,</span>
+				<span class="l-blue">Blue</span>
+				<span class="l-gray">&amp; <span class="mill">Millennia </span>Gray</span>
+			</h1>
+			<div class="tools">
+				<span class="progress" aria-label="{done} of {total} filled in">
+					<span class="squares" aria-hidden="true">
+						{#each scenarios as s, i}
+							<span class="sq" style:background={answers[i] ? colors[i] : null}></span>
+						{/each}
+					</span>
+					<span><b>{done}</b> of {total} exposed</span>
+				</span>
+				{#if !finished}
+					<button class="tab" aria-expanded={showIndex} onclick={() => (showIndex = !showIndex)}>
+						{showIndex ? "Close" : "Inside"}
+					</button>
+				{/if}
+				<button class="tab ghost" onclick={onsources}>Sources</button>
+			</div>
 		</div>
 	</header>
 
-	<div class="dateline">
-		<span>Vol. I, No. 1</span>
-		<span class="date">{today}</span>
-	</div>
+	{#if !finished && COLOR_BY === "verdict"}
+		<div class="scale-key">
+			<VerdictScale />
+		</div>
+	{/if}
 
-	<div class="page">
-		<figure class="lead">
-			<div class="map-box">
-				<GameMap
-					svgString={mapOption.svg}
-					{answers}
-					{fresh}
-					{locked}
-					{lockReasons}
-					colors={scenarios.map((s) => s.color)}
-					labels={scenarios.map((s) => s.title)}
-					reveal={finished}
-					zoom={CAMERA_ZOOM}
-					bind:player
-					onopen={onpick}
-				/>
+	{#if !finished}
+		<div class="howto">
+			<span class="banner">How to play</span>
+			<p class="long">
+				Move with <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or click where to go. Press <kbd>Enter</kbd> on a gray
+				area to open it. Locked areas open in order.
+			</p>
+			<p class="short">Tap where to go, then tap Open.</p>
+		</div>
+	{/if}
+
+	{#if showIndex && !finished}
+		<aside class="drawer" transition:fly={{ x: 40, duration: 200 }} aria-label="Stories in this issue">
+			<h2 class="drawer-head">Inside this issue</h2>
+			<div class="drawer-body">
+				<p class="dek">{intro.edition}</p>
+				{@render storyList()}
 			</div>
-			<figcaption>
-				{#if finished}
-					{intro.finished}
-				{:else}
-					<b>How to play:</b> move with the arrow keys (or W A S D), or click or tap where you want to go.
-					Stand in an open gray area and press Enter to open it. Dark, dashed areas are locked until you
-					finish the ones before them.
-				{/if}
-			</figcaption>
-		</figure>
+		</aside>
+	{/if}
 
-		<aside class="side">
-			<h2>{finished ? "Your edition" : "In this edition"}</h2>
-			<p class="edition">{intro.edition}</p>
-			<ol class="index">
-				{#each scenarios as s, i}
-					{@const a = answers[i]}
-					<li>
-						{#if a}
-							<Swatch color={s.color} k={a.optionIndex} />
-							<span class="entry">
-								<b>{s.title}</b>
-								<span class="sub">You said: {s.options[a.optionIndex].label}</span>
-							</span>
-						{:else if locked[i]}
-							<span class="num locked" aria-hidden="true">
-								<svg viewBox="0 0 16 18" width="14" height="16"
-									><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" /><rect
-										x="1.5"
-										y="8"
-										width="13"
-										height="9"
-										rx="1.5"
-										fill="currentColor"
-									/></svg
-								>
-							</span>
-							<span class="entry">
-								<b class="dim">{s.title}</b>
-								<span class="sub">{lockReasons[i]}</span>
-							</span>
-						{:else}
-							<span class="num">{i + 1}</span>
-							<button class="entry open" onclick={() => onpick(i)} disabled={finished}>
-								<b>{s.title}</b>
-								<span class="sub">Open now · {s.eraLabel}</span>
-							</button>
-						{/if}
-					</li>
-				{/each}
-			</ol>
-
-			{#if finished}
-				<div class="legend">
-					<p class="leg-title">How to read the map</p>
-					<p>Each area has its own ink. The texture shows which answer you picked:</p>
-					<ul>
-						{#each ["1st answer", "2nd", "3rd", "4th"] as l, k}
-							<li><Swatch color="var(--ink)" {k} /> {l}</li>
-						{/each}
-					</ul>
-				</div>
+	{#if finished && showResults}
+		<aside class="drawer" transition:fly={{ y: 40, duration: 300 }} aria-label="Your results">
+			<h2 class="drawer-head">Your record</h2>
+			<div class="drawer-body">
+				<p class="overall">
+					<span class="ov-label">Overall, you’re</span>
+					<span class="ov-name" style:color={record.color}>{record.name}</span>
+					<span class="ov-sub">{leanLabel(record.avg)}</span>
+				</p>
+				<VerdictScale value={record.avg} />
+				<p class="dek">{intro.finished}</p>
+				{@render storyList()}
 				{#if tally.length}
-					<p class="tally">Your reasons leaned most on <b>{tally.join(", ")}</b>.</p>
+					<p class="tally">Your reasons leaned most on <mark>{tally.join(", ")}</mark>.</p>
 				{/if}
 				<button class="btn" onclick={onrestart}>Start over</button>
-			{/if}
-			<button class="text-btn sources" onclick={onsources}>Sources and method</button>
+			</div>
 		</aside>
-	</div>
-
-	{#if SHOW_MAP_SWITCHER}
-		<div class="draft">
-			<label>
-				<span>Draft only: map idea</span>
-				<select bind:value={mapId} onchange={() => (player = null)}>
-					{#each mapOptions as m}<option value={m.id}>{m.label}</option>{/each}
-				</select>
-			</label>
-			<p>{mapOption.idea}</p>
-		</div>
 	{/if}
 </div>
 
+{#snippet storyList()}
+	<ol class="index">
+		{#each scenarios as s, i}
+			{@const a = answers[i]}
+			<li class:locked={locked[i]}>
+				{#if a}
+					<Swatch color={colors[i]} size={finished ? 24 : 32} />
+					<span class="entry">
+						<b>{s.title}</b>
+						<span class="sub">You said: {s.options[a.optionIndex].label}</span>
+					</span>
+				{:else if locked[i]}
+					<span class="num" aria-hidden="true">
+						<svg viewBox="0 0 16 18" width="16" height="18"
+							><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" /><rect
+								x="1.5"
+								y="8"
+								width="13"
+								height="9"
+								rx="1.5"
+								fill="currentColor"
+							/></svg
+						>
+					</span>
+					<span class="entry">
+						<b>{s.title}</b>
+						<span class="sub">Locked. {lockReasons[i]}</span>
+					</span>
+				{:else}
+					<span class="num open-num">{i + 1}</span>
+					<button class="entry open" onclick={() => onpick(i)}>
+						<span class="kick">Open now</span>
+						<b>{s.title}</b>
+					</button>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+{/snippet}
+
 <style>
-	.front {
-		max-width: 1240px;
-		margin: 0 auto;
-		padding: clamp(0.75rem, 2.5vw, 1.75rem) max(4vw, 16px) 3rem;
+	.mapscreen {
+		position: relative;
+		width: 100%;
+		height: 100dvh;
+		overflow: hidden;
 	}
-	.head {
+	.map-layer {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* ── header: strapline + masthead ─────────────────── */
+	.top {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: var(--top);
 		display: grid;
-		grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) minmax(0, 10rem);
-		align-items: center;
-		gap: 1rem;
-		font-family: var(--font-ui);
-		font-size: 0.875rem;
+		grid-template-rows: 32px minmax(0, 1fr);
+		background: var(--night);
+		color: #fff;
+		z-index: 5;
 	}
-	.ear {
-		display: grid;
-		gap: 2px;
-		padding: 6px 10px;
-		border: 1.5px solid var(--ink);
-		max-width: 15rem;
-	}
-	.ear.right {
-		text-align: right;
-		justify-items: end;
-	}
-	.dots {
-		display: flex;
-		gap: 4px;
-	}
-	.dot {
-		width: 12px;
-		height: 12px;
-		border: 1.5px solid var(--ink);
-		border-radius: 50%;
-		background: transparent;
-	}
-	.masthead {
-		margin: 0.25rem 0 0;
-		font: 400 clamp(2.2rem, 4.6vw, 3.6rem) / 1 var(--font-masthead);
-		text-align: center;
-		text-wrap: balance;
-		letter-spacing: -0.01em;
-	}
-	.dateline {
+	.strapline {
 		display: flex;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		flex-wrap: wrap;
-		margin-top: 0.75rem;
-		padding: 5px 2px;
-		border-top: 4px double var(--rule);
-		border-bottom: 1px solid var(--rule);
+		align-items: center;
+		gap: var(--s2);
+		padding: 0 var(--gutter);
+		background: #161618;
+		color: #cfcfcf;
 		font: 700 0.875rem var(--font-ui);
+		white-space: nowrap;
+		overflow: hidden;
 	}
-	.page {
-		display: grid;
-		grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
-		gap: 0;
-		margin-top: 1rem;
+	.strapline b {
+		color: var(--highlight);
+		font: 400 1rem var(--font-head);
+		text-transform: uppercase;
+		margin-right: 4px;
 	}
-	.lead {
+	.plus {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.mast {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s2);
+		padding: 0 var(--gutter);
+	}
+	.logo {
+		display: flex;
+		align-items: stretch;
 		margin: 0;
-		padding-right: clamp(1rem, 2.5vw, 2rem);
-		border-right: 1px solid var(--rule);
+		font: 400 2.3rem/1 var(--font-head);
+		text-transform: uppercase;
+		white-space: nowrap;
 	}
-	.map-box {
-		height: calc(100dvh - 13rem);
-		min-height: 360px;
-		max-height: 760px;
+	.logo > span {
+		padding: 6px 10px 2px;
+		color: #fff;
 	}
-	figcaption {
-		margin-top: 0.75rem;
-		padding-top: 0.5rem;
-		border-top: 1px solid var(--rule);
-		font: italic 1.05rem/1.4 var(--font-text);
+	.l-red {
+		background: var(--red);
 	}
-	.side {
-		padding-left: clamp(1rem, 2.5vw, 2rem);
+	.l-blue {
+		background: var(--blue);
+	}
+	.l-gray {
+		background: var(--gray);
+	}
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: var(--s1);
+	}
+	.progress {
+		display: flex;
+		align-items: center;
+		gap: var(--s1);
+		margin-right: var(--s1);
+		font: 700 1rem var(--font-ui);
+		white-space: nowrap;
+	}
+	.progress b {
+		font: 400 1.4rem var(--font-head);
+		color: var(--highlight);
+	}
+	.squares {
+		display: flex;
+		gap: 3px;
+	}
+	.sq {
+		width: 14px;
+		height: 14px;
+		border: 2px solid #fff;
+		background: transparent;
+	}
+	.tab {
+		min-height: 44px;
+		padding: 2px var(--s2) 0;
+		border: 0;
+		background: var(--highlight);
+		color: var(--ink);
+		font: 400 1.15rem var(--font-head);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		cursor: pointer;
+	}
+	.tab[aria-expanded="true"] {
+		background: #fff;
+	}
+	.tab.ghost {
+		background: transparent;
+		color: #fff;
+		box-shadow: inset 0 0 0 2px #fff;
+	}
+	.tab:focus-visible {
+		outline: 3px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	/* the blue–gray–red key in the corner of the map */
+	.scale-key {
+		position: absolute;
+		right: var(--gutter);
+		bottom: var(--s2);
+		z-index: 4;
+		width: 300px;
+		padding: 10px 12px 8px;
+		background: var(--card);
+		box-shadow: 4px 4px 0 rgb(0 0 0 / 0.2);
+		pointer-events: none;
+	}
+
+	/* how to play box */
+	.howto {
+		position: absolute;
+		left: var(--gutter);
+		top: calc(var(--top) + var(--s2));
+		z-index: 4;
+		width: min(320px, calc(100% - 2 * var(--gutter)));
+		background: var(--card);
+		box-shadow: 4px 4px 0 rgb(0 0 0 / 0.2);
+		pointer-events: none;
+	}
+	.howto .banner {
+		display: block;
+	}
+	.howto p {
+		margin: 0;
+		padding: var(--s1) var(--s2) var(--s2);
+		font: 700 0.95rem/1.5 var(--font-ui);
+	}
+	.short,
+	.tip {
+		display: none;
+	}
+	kbd {
+		display: inline-block;
+		min-width: 1.5em;
+		margin: 0 1px;
+		padding: 0 4px;
+		background: var(--night);
+		color: #fff;
+		font: 700 0.8rem/1.4 var(--font-ui);
+		text-align: center;
+	}
+
+	/* ── side panel (inside list / results) ───────────── */
+	.drawer {
+		position: absolute;
+		top: calc(var(--top) + var(--s2));
+		right: var(--gutter);
+		z-index: 6;
+		width: min(400px, 34vw);
+		max-height: calc(100dvh - var(--top) - 2 * var(--s2));
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.75rem;
+		background: var(--card);
+		box-shadow: 8px 8px 0 rgb(0 0 0 / 0.25);
 	}
-	.side h2 {
+	.drawer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s1);
 		margin: 0;
-		font: 900 1.6rem/1.1 var(--font-head);
+		padding: var(--s1) var(--s2) 6px;
+		background: var(--night);
+		color: #fff;
+		font: 400 1.75rem/1.1 var(--font-head);
+		text-transform: uppercase;
 	}
-	.edition {
-		margin: 0;
-		font-style: italic;
-		color: var(--ink-soft);
+	.drawer-head .banner {
+		font-size: 0.95rem;
+	}
+	.drawer-body {
+		overflow: auto;
+		padding: var(--s2);
+	}
+	.dek {
+		margin: 0 0 var(--s2);
+		font: italic 700 1rem/1.4 var(--font-ui);
 	}
 	.index {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		width: 100%;
-		border-top: 3px solid var(--rule);
+		border-top: 3px solid var(--ink);
 	}
 	.index li {
 		display: grid;
-		grid-template-columns: 2.25rem minmax(0, 1fr);
-		gap: 0.6rem;
+		grid-template-columns: 40px minmax(0, 1fr);
+		gap: var(--s2);
 		align-items: center;
-		padding: 0.55rem 0;
-		border-bottom: 1px solid var(--rule);
+		padding: 10px 0;
+		border-bottom: 1px solid #c9c9c9;
 	}
 	.num {
 		display: grid;
 		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		font: 900 1.25rem var(--font-head);
-		border: 1.5px solid var(--ink);
-		border-radius: 50%;
-	}
-	.num.locked {
-		border-style: dashed;
+		width: 40px;
+		height: 40px;
+		background: var(--paper-2);
 		color: var(--ink-soft);
+		font: 400 1.5rem var(--font-head);
 	}
-	.dim {
-		color: var(--ink-soft);
+	.open-num {
+		background: var(--night);
+		color: var(--highlight);
 	}
 	.entry {
 		display: grid;
-		gap: 1px;
+		gap: 2px;
 		text-align: left;
-		font: 1rem/1.25 var(--font-text);
+		font: 500 0.95rem/1.3 var(--font-ui);
 		color: var(--ink);
 	}
 	.entry b {
-		font: 700 1.1rem/1.2 var(--font-head);
+		font: 400 1.3rem/1.1 var(--font-head);
+		text-transform: uppercase;
+	}
+	li.locked .entry b {
+		color: var(--ink-soft);
+	}
+	.kick {
+		font: 700 0.8rem var(--font-ui);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--ink-soft);
 	}
 	.open {
 		min-height: 44px;
@@ -310,99 +469,135 @@
 	}
 	.open:hover b {
 		text-decoration: underline;
+		text-decoration-color: var(--marker);
+		text-decoration-thickness: 3px;
 	}
 	.sub {
-		font: 0.875rem var(--font-ui);
 		color: var(--ink-soft);
 	}
-	.legend {
-		width: 100%;
-		padding: 0.6rem 0.75rem;
-		border: 1.5px solid var(--ink);
-		font-size: 0.9375rem;
-	}
-	.legend p {
-		margin: 0 0 0.4rem;
-	}
-	.leg-title {
-		font: 700 1rem var(--font-ui);
-	}
-	.legend ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	.overall {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.35rem;
-		font-family: var(--font-ui);
+		margin: 0 0 var(--s1);
 	}
-	.legend li {
-		display: flex;
-		gap: 0.4rem;
-		align-items: center;
+	.ov-label {
+		font: 700 0.95rem var(--font-ui);
+		color: var(--ink-soft);
+	}
+	.ov-name {
+		font: 400 2.6rem/1 var(--font-head);
+		text-transform: uppercase;
+	}
+	.ov-sub {
+		font: 400 1.4rem/1.1 var(--font-hand);
+		color: var(--marker);
+	}
+	.overall + :global(.vscale) {
+		margin-bottom: var(--s2);
+	}
+	.drawer:has(.overall) .dek {
+		margin-bottom: var(--s1);
+	}
+	.drawer:has(.overall) .index li {
+		grid-template-columns: 24px minmax(0, 1fr);
+		gap: 12px;
+		padding: 6px 0;
+	}
+	.drawer:has(.overall) .entry b {
+		font-size: 1.1rem;
 	}
 	.tally {
-		margin: 0;
-	}
-	.sources {
-		margin-top: auto;
-	}
-	.draft {
-		margin-top: 2rem;
-		padding: 0.75rem 1rem;
-		border: 2px dashed var(--halftone);
-		font-family: var(--font-ui);
-		font-size: 0.9375rem;
-	}
-	.draft label {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 0.75rem;
+		margin: var(--s2) 0;
 		font-weight: 700;
 	}
-	.draft select {
-		min-height: 44px;
-		padding: 0 0.75rem;
-		border: 1.5px solid var(--ink);
-		border-radius: 0;
-		background: var(--paper);
-		color: var(--ink);
-		font: 16px var(--font-ui);
-		appearance: auto;
-		-webkit-appearance: auto;
+	.tally mark {
+		background: var(--highlight);
+		color: inherit;
+		padding: 0 4px;
 	}
-	.draft p {
-		margin: 0.5rem 0 0;
-		color: var(--ink-soft);
-	}
-	@media (max-width: 820px) {
-		.page {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.lead {
-			padding-right: 0;
-			border-right: 0;
-		}
-		.side {
-			padding-left: 0;
-			padding-top: 1rem;
-		}
-		.map-box {
-			height: auto;
-			min-height: 0;
-			aspect-ratio: 4 / 5;
-			max-height: 70dvh;
-		}
-		.head {
-			grid-template-columns: 1fr 1fr;
-		}
-		.masthead {
-			grid-row: 1;
-			grid-column: 1 / -1;
-		}
-		.ear span:not(.dots) {
+
+	@media (max-width: 900px) {
+		.plus {
 			display: none;
+		}
+		.strapline {
+			justify-content: flex-end;
+		}
+		.progress > span:last-child {
+			display: none;
+		}
+	}
+	@media (max-width: 760px) {
+		.top {
+			grid-template-rows: 28px minmax(0, 1fr);
+		}
+		.logo {
+			font-size: 1.3rem;
+		}
+		.logo > span {
+			padding: 5px 6px 1px;
+		}
+		.mill,
+		.progress {
+			display: none;
+		}
+		.squares {
+			display: none;
+		}
+		.issue {
+			display: none;
+		}
+		.tip {
+			display: inline;
+		}
+		.strapline {
+			justify-content: center;
+		}
+		.tab {
+			white-space: nowrap;
+		}
+		.l2 {
+			display: none;
+		}
+		.progress {
+			margin-right: 0;
+		}
+		.tab {
+			padding: 2px 12px 0;
+			font-size: 1rem;
+		}
+		.scale-key {
+			display: none;
+		}
+		.howto {
+			display: none;
+		}
+		.drawer {
+			left: var(--gutter);
+			right: var(--gutter);
+			width: auto;
+		}
+		.drawer:has(.overall) {
+			top: auto;
+			bottom: var(--s2);
+			max-height: 42dvh;
+		}
+	}
+	@media (pointer: coarse) {
+		.howto .long {
+			display: none;
+		}
+		.howto .short {
+			display: block;
+		}
+		.tip {
+			display: inline;
+		}
+		.issue,
+		.plus {
+			display: none;
+		}
+		.strapline {
+			justify-content: center;
 		}
 	}
 </style>

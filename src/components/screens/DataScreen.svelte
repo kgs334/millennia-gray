@@ -1,9 +1,11 @@
 <script>
-	// "The data desk": a newspaper inside page connecting the reader's answer
-	// and keywords to the data, with dropdowns/sliders for bias variables.
+	// "The verdict is in": where the reader's answer lands on the blue–red scale,
+	// the words that gave them away (circled), a "who gets judged harder?"
+	// split for the bias variable, and the charts.
 	import Chart from "$components/Chart.svelte";
-	import Swatch from "$components/Swatch.svelte";
+	import VerdictScale from "$components/VerdictScale.svelte";
 	import { getChartData } from "$data/chartData.js";
+	import { leanColor, leanLabel } from "$utils/verdict.js";
 
 	let { scenario, index, total, answer, onnext } = $props();
 
@@ -12,209 +14,299 @@
 	);
 
 	const chosen = $derived(scenario.options[answer.optionIndex]);
+	const lean = $derived(chosen.lean ?? 0);
+	const flagged = $derived(new Set(answer.flags.flatMap((f) => f.words)));
+	const pieces = $derived(answer.why.split(/([A-Za-z']+)/));
 
-	function highlight(text) {
-		const colorOf = new Map(answer.flags.flatMap((f) => f.words.map((w) => [w, f.color])));
-		return text
-			.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-			.replace(/[A-Za-z']+/g, (w) =>
-				colorOf.has(w.toLowerCase()) ? `<mark style="--c:${colorOf.get(w.toLowerCase())}">${w}</mark>` : w
-			);
-	}
+	// PLACEHOLDER: where the average reader landed (replace with real data)
+	const crowd = $derived(
+		(getChartData({ id: scenario.id + "-crowd", type: "bars", categories: ["x"] })[0].value - 50) / 50
+	);
+
+	// "Who gets judged harder?": the first dropdown's options side by side
+	const split = $derived(scenario.controls.find((c) => c.type === "select"));
+	const splitData = $derived(
+		split
+			? getChartData({ id: scenario.id + "-split", type: "bars", categories: split.options.slice(0, 3) })
+			: []
+	);
+	const splitMax = $derived(Math.max(...splitData.map((d) => d.value), 1));
 </script>
 
-<div class="screen" style="--area:{scenario.color}">
-	<nav class="bar">
-		<span class="kicker">The Data Desk · Gray area {index + 1} of {total}</span>
-		<span class="kicker">{scenario.title}</span>
-	</nav>
+<div class="screen">
+	<div class="strap">
+		<b>The verdict is in</b>
+		<span>Story {index + 1} of {total} · {scenario.title}</span>
+	</div>
 
-	<article class="desk">
-		<h2>{scenario.question}</h2>
+	<div class="wrap">
+		<header class="head">
+			<p class="q-label">The question</p>
+			<h2>{scenario.question}</h2>
+		</header>
 
 		<div class="cols">
-			<section>
-				<h3>Your verdict</h3>
-				<p class="verdict">
-					<Swatch color={scenario.color} k={answer.optionIndex} size={26} />
-					<b>{chosen.label}</b>
-				</p>
-				<p>{chosen.blurb}</p>
-			</section>
-			<section>
-				<h3>Your reasons</h3>
-				{#if answer.why.trim()}
-					<blockquote>“{@html highlight(answer.why)}”</blockquote>
-				{/if}
-				{#if answer.flags.length}
-					<ul class="flags">
-						{#each answer.flags as f}
-							<li style="--c:{f.color}">
-								<b>{f.label}.</b> {f.blurb} Placeholder: how people who lean on {f.label.toLowerCase()}
-								answered this in the data. TK.
-							</li>
-						{/each}
-					</ul>
-				{:else}
-					<p class="muted">
-						{answer.why.trim() ? "No keywords matched yet." : "You skipped the letter."} Placeholder: general note
-						on how values shape answers to this dilemma. TK.
+			<section class="card">
+				<h3 class="card-head">Your verdict</h3>
+				<div class="card-body">
+					<p class="verdict" style:--lean={leanColor(lean)}>
+						<span class="chip">{chosen.label}</span>
+						<span class="scrawl">{leanLabel(lean)}</span>
 					</p>
-				{/if}
+					<VerdictScale value={lean} other={crowd} otherLabel="Avg. reader (placeholder)" />
+					<p>{chosen.blurb}</p>
+				</div>
+			</section>
+
+			<section class="card">
+				<h3 class="card-head">What gave you away</h3>
+				<div class="card-body">
+					{#if answer.why.trim()}
+						<blockquote>
+							“{#each pieces as p}{#if flagged.has(p.toLowerCase())}<span class="circled">{p}</span
+									>{:else}{p}{/if}{/each}”
+						</blockquote>
+					{/if}
+					{#if answer.flags.length}
+						<ul class="flags">
+							{#each answer.flags as f}
+								<li>
+									<b>{f.label}.</b> {f.blurb} Placeholder: how people who lean on {f.label.toLowerCase()} answered
+									this in the data. TK.
+								</li>
+							{/each}
+						</ul>
+					{:else}
+						<p class="muted">
+							{answer.why.trim() ? "Nothing got circled this time." : "No comment."} Placeholder: general note on how
+							values shape answers to this dilemma. TK.
+						</p>
+					{/if}
+				</div>
 			</section>
 		</div>
 
-		<section class="controls" aria-label="Change the variables">
-			<h3>What if one thing changed?</h3>
-			<p class="c-dek">Change who is involved and watch the numbers move.</p>
-			<div class="control-row">
-				{#each scenario.controls as c (c.id)}
-					<label class="control">
-						<span class="c-label">
-							{c.label}
-							{#if c.type === "range"}<b>{c.format ? c.format(values[c.id]) : values[c.id]}</b>{/if}
-						</span>
-						{#if c.type === "select"}
-							<select bind:value={values[c.id]}>
-								{#each c.options as o}<option value={o}>{o}</option>{/each}
-							</select>
-						{:else}
-							<input type="range" min={c.min} max={c.max} step={c.step} bind:value={values[c.id]} />
-						{/if}
-					</label>
-				{/each}
+		{#if split}
+			<section class="card versus">
+				<h3 class="card-head">Who gets judged harder?</h3>
+				<div class="card-body">
+					<p class="v-dek">Same story, different person. Share who said it was wrong:</p>
+					<div class="v-grid" style:--n={splitData.length}>
+						{#each splitData as d, i}
+							<div class="v-col">
+								{#if i > 0}<span class="vs" aria-hidden="true">vs.</span>{/if}
+								<span class="v-who">{d.label}</span>
+								<span class="v-num">{d.value}%</span>
+								<span class="v-bar"><span style:width="{(d.value / splitMax) * 100}%"></span></span>
+								{#if d.value === splitMax}<span class="scrawl v-note">judged harder!</span>{/if}
+							</div>
+						{/each}
+					</div>
+					<p class="muted small">Placeholder numbers.</p>
+				</div>
+			</section>
+		{/if}
+
+		<section class="card whatif" aria-label="Change the variables">
+			<h3 class="card-head">What if…?</h3>
+			<div class="card-body">
+				<p class="v-dek">Change who’s involved and watch the numbers move.</p>
+				<div class="control-row">
+					{#each scenario.controls as c (c.id)}
+						<label class="control">
+							<span class="c-label">
+								{c.label}
+								{#if c.type === "range"}<b>{c.format ? c.format(values[c.id]) : values[c.id]}</b>{/if}
+							</span>
+							{#if c.type === "select"}
+								<select bind:value={values[c.id]}>
+									{#each c.options as o}<option value={o}>{o}</option>{/each}
+								</select>
+							{:else}
+								<input type="range" min={c.min} max={c.max} step={c.step} bind:value={values[c.id]} />
+							{/if}
+						</label>
+					{/each}
+				</div>
 			</div>
 		</section>
 
 		<div class="charts" class:single={scenario.charts.length === 1}>
 			{#each scenario.charts as chart (chart.id)}
-				<Chart {chart} color={scenario.color} data={getChartData(chart, scenario.controls, values)} />
+				<Chart {chart} color="var(--night)" data={getChartData(chart, scenario.controls, values)} />
 			{/each}
 		</div>
-		<p class="note">All numbers on this page are placeholder data.</p>
 
-		<div class="next-row">
-			<button class="btn" onclick={onnext}>Back to the front page →</button>
+		<div class="foot">
+			<p class="note">All numbers on this page are placeholder data.</p>
+			<button class="btn" onclick={onnext}>Back to the map →</button>
 		</div>
-	</article>
+	</div>
 </div>
 
 <style>
-	.desk {
-		width: 100%;
-		max-width: 1080px;
-		margin: 0 auto;
+	.head {
+		margin-bottom: var(--s4);
+		padding-bottom: var(--s3);
+		border-bottom: 3px solid var(--ink);
+	}
+	.q-label {
+		margin: 0;
+		font: 400 1.25rem var(--font-hand);
+		color: var(--marker);
 	}
 	h2 {
-		margin: 0 0 1.25rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 4px double var(--rule);
-		font: 900 clamp(1.9rem, 4.4vw, 3.1rem) / 1.05 var(--font-head);
+		margin: var(--s1) 0 0;
+		font: 400 clamp(2.2rem, 5vw, 3.75rem) / 1 var(--font-head);
+		text-transform: uppercase;
 		text-wrap: balance;
-	}
-	h3 {
-		margin: 0 0 0.5rem;
-		font: 700 1.05rem var(--font-ui);
-		color: var(--area);
-		filter: brightness(0.8);
 	}
 	.cols {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		margin-bottom: 1.5rem;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--s3);
+		align-items: start;
+		margin-bottom: var(--s3);
 	}
-	.cols section {
-		padding: 0 clamp(1rem, 2.5vw, 1.75rem);
+	.card {
+		background: var(--card);
+		box-shadow: 6px 6px 0 rgb(0 0 0 / 0.15);
 	}
-	.cols section:first-child {
-		padding-left: 0;
-		border-right: 1px solid var(--rule);
+	.card-head {
+		margin: 0;
+		padding: var(--s1) var(--s2) 6px;
+		background: var(--night);
+		color: #fff;
+		font: 400 1.35rem/1.1 var(--font-head);
+		text-transform: uppercase;
 	}
-	.cols section:last-child {
-		padding-right: 0;
+	.card-body {
+		padding: var(--s2);
 	}
-	.cols p {
-		margin: 0 0 0.75rem;
+	.card-body > :last-child {
+		margin-bottom: 0;
 	}
-	.verdict {
+	.card-body p {
+		margin: 0 0 var(--s2);
+	}
+	.card-body p.verdict {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.6rem;
-		font: 700 1.35rem/1.2 var(--font-head);
+		gap: var(--s1) var(--s2);
+		margin-bottom: var(--s3);
+	}
+	.chip {
+		padding: 4px 10px 0;
+		background: var(--lean);
+		color: #fff;
+		font: 400 1.6rem/1.2 var(--font-head);
+		text-transform: uppercase;
+	}
+	.card-body :global(.vscale) {
+		margin-bottom: var(--s3);
 	}
 	blockquote {
-		margin: 0 0 0.75rem;
-		font: italic 1.2rem/1.5 var(--font-head);
-	}
-	blockquote :global(mark) {
-		background: color-mix(in srgb, var(--c) 25%, transparent);
-		color: inherit;
-		border-bottom: 2px solid var(--c);
-		padding: 0 2px;
+		margin: 0 0 var(--s2);
+		font: italic 700 1.25rem/1.9 var(--font-ui);
 	}
 	.flags {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: 0.5rem;
-		font-size: 0.975rem;
+		gap: var(--s1);
 	}
 	.flags li {
-		padding-left: 0.7rem;
-		border-left: 4px solid var(--c);
+		padding-left: 12px;
+		border-left: 4px solid var(--night);
 	}
 	.muted {
 		color: var(--ink-soft);
 	}
-	.controls {
-		padding: 1rem 1.25rem 1.1rem;
-		margin-bottom: 1.25rem;
-		border: 2px solid var(--ink);
-		border-top: 10px solid var(--area);
-		background: var(--paper-2);
+	.small {
+		font-size: 0.9rem;
 	}
-	.controls h3 {
-		color: var(--ink);
-		filter: none;
-		font: 900 1.35rem var(--font-head);
-		margin: 0;
+	.versus,
+	.whatif {
+		margin-bottom: var(--s3);
 	}
-	.c-dek {
-		margin: 0.1rem 0 0.9rem;
-		font-style: italic;
+	.v-dek {
+		font-weight: 700;
+	}
+	.v-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+		gap: var(--s4);
+		margin-bottom: var(--s2);
+	}
+	.v-col {
+		position: relative;
+		display: grid;
+		gap: 6px;
+		align-content: start;
+	}
+	.vs {
+		position: absolute;
+		left: calc(-1 * var(--s4) / 2);
+		top: 0;
+		transform: translateX(-50%);
+		font: 400 1.3rem var(--font-hand);
 		color: var(--ink-soft);
+	}
+	.v-who {
+		font: 400 1.4rem/1.1 var(--font-head);
+		text-transform: uppercase;
+	}
+	.v-num {
+		font: 400 3rem/1 var(--font-head);
+	}
+	.v-bar {
+		height: 12px;
+		background: var(--paper);
+	}
+	.v-bar span {
+		display: block;
+		height: 100%;
+		background: var(--red);
+		transition: width 450ms ease;
+	}
+	.v-note {
+		font-size: 1.1rem;
+	}
+	.whatif .card-head {
+		background: var(--night);
 	}
 	.control-row {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-		gap: 1rem 1.5rem;
+		gap: var(--s2) var(--s3);
 	}
 	.control {
 		display: grid;
-		gap: 0.35rem;
-		font: 0.95rem var(--font-ui);
+		gap: 6px;
+		font: 700 1rem var(--font-ui);
 	}
 	.c-label {
 		display: flex;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: var(--s1);
 	}
 	select {
 		min-height: 44px;
-		padding: 0 0.75rem;
-		border: 1.5px solid var(--ink);
+		padding: 0 12px;
+		border: 0;
 		border-radius: 0;
 		background: var(--paper);
 		color: var(--ink);
-		font: 16px var(--font-ui);
+		font: 700 16px var(--font-ui);
 		appearance: auto;
 		-webkit-appearance: auto;
 	}
 	input[type="range"] {
 		width: 100%;
 		min-height: 44px;
-		accent-color: var(--ink);
+		accent-color: var(--night);
 		appearance: auto;
 		-webkit-appearance: auto;
 		background: transparent;
@@ -222,34 +314,41 @@
 	.charts {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.25rem;
+		gap: var(--s3);
 	}
 	.charts.single {
 		grid-template-columns: minmax(0, 1fr);
 	}
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--s2);
+		margin-top: var(--s4);
+		padding-top: var(--s3);
+		border-top: 3px solid var(--ink);
+	}
 	.note {
-		margin: 0.75rem 0 0;
-		font: italic 0.875rem var(--font-text);
+		margin: 0;
+		font-weight: 700;
 		color: var(--ink-soft);
 	}
-	.next-row {
-		display: flex;
-		justify-content: flex-end;
-		margin-top: 1.5rem;
-	}
-	@media (max-width: 760px) {
+	@media (max-width: 820px) {
 		.cols,
 		.charts {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.cols section,
-		.cols section:first-child {
-			padding: 0 0 1rem;
-			border-right: 0;
+		.v-grid {
+			gap: var(--s3);
 		}
-		.cols section:first-child {
-			border-bottom: 1px solid var(--rule);
-			margin-bottom: 1rem;
+		.v-num {
+			font-size: 2.3rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.v-bar span {
+			transition: none;
 		}
 	}
 </style>

@@ -56,7 +56,6 @@
 				{answers}
 				{fresh}
 				{mapOption}
-				bind:mapId
 				bind:player
 				onpick={pick}
 				onrestart={restart}
@@ -83,7 +82,7 @@
 	<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sources-title" transition:fade={{ duration: 150 }}>
 		<div class="panel">
 			<div class="panel-head">
-				<h2 id="sources-title">Sources</h2>
+				<h2 id="sources-title">Sources: the receipts</h2>
 				<button class="text-btn" onclick={() => (showSources = false)}>Close</button>
 			</div>
 			<ol>
@@ -103,29 +102,43 @@
 
 <style>
 	/*
-	VOICE: an old broadsheet that has seen every era of American media.
-	IDEA: the site is a newspaper; each dilemma is "clipped" from a different decade's media.
-	PICTURE: the gray-areas map as the front-page lead image, printed in halftone.
-	COLOUR and TYPE: newsprint, black ink, red and blue spot color; Abril Fatface masthead, Playfair headlines, Old Standard body, Archivo Narrow labels.
-	LAYOUT: masthead and dateline, lead image with a side column, column rules.
+	VOICE: a 2000s gossip weekly turned on the reader: the court of public opinion, and you are both judge and judged.
+	IDEA: the title is the palette. Red = throw the book, blue = let it slide, gray = the gray area. The map fills with your verdicts.
+	PICTURE: the full-screen map; covers with a white cover line; red marker circles ("circle of shame") on the words that gave you away.
+	COLOUR and TYPE: newsprint gray ground, charcoal panels, red/blue only for verdicts, yellow only as highlighter; Anton, Archivo Narrow, Permanent Marker for scribbles.
+	LAYOUT: strapline + masthead, cover-story screens, "who did it worse?" split for bias; one 8px spacing scale.
 	*/
 	:global(:root) {
 		color-scheme: light;
-		--paper: #f1ede2;
-		--paper-2: #e7e1d1;
-		--ink: #1b1a17;
-		--ink-soft: #5a564c;
-		--rule: #1b1a17;
-		--red: #c8302b;
-		--blue: #1f4fa3;
-		--halftone: #8e8a80;
-		--grid: #d6cfbd;
-		--focus: #e8a317;
-		--font-masthead: "Abril Fatface", "Playfair Display", Georgia, serif;
-		--font-head: "Playfair Display", Georgia, serif;
-		--font-text: "Old Standard TT", Georgia, "Times New Roman", serif;
+		/* gray is the ground: the whole site sits in the gray area */
+		--paper: #d8d7d2;
+		--paper-2: #c9c8c2;
+		--card: #ecebe6;
+		--ink: #1c1c1f;
+		--ink-soft: #4d4c49;
+		--rule: #1c1c1f;
+		--night: #26262a;
+		/* the two poles of a verdict */
+		--red: #d42a2f;
+		--blue: #2348c8;
+		--gray: #8c8b87;
+		/* marker and highlighter: the tabloid's (and the reader's) judgment */
+		--marker: #e0262b;
+		--highlight: #ffe14d;
+		--halftone: #8f8e89;
+		--grid: #c7c6c0;
+		--focus: #ffe14d;
+		--s1: 8px;
+		--s2: 16px;
+		--s3: 24px;
+		--s4: 32px;
+		--s5: 48px;
+		--wrap: 1200px;
+		--gutter: clamp(16px, 4vw, 40px);
+		--font-head: "Anton", Impact, "Arial Narrow Bold", sans-serif;
 		--font-ui: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
-		--font-type: "Special Elite", "Courier New", monospace;
+		--font-text: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+		--font-hand: "Permanent Marker", "Comic Sans MS", cursive;
 		--color-bg: var(--paper);
 		--color-fg: var(--ink);
 	}
@@ -133,7 +146,7 @@
 		margin: 0;
 		background: var(--paper);
 		color: var(--ink);
-		font: 17px/1.55 var(--font-text);
+		font: 500 18px/1.45 var(--font-text);
 		overflow-x: clip;
 	}
 	:global(*) {
@@ -141,45 +154,89 @@
 		min-width: 0;
 	}
 
-	/* shared bits used by every screen */
+	/* every non-map screen: strapline bar on top, content in one wrap */
 	:global(.screen) {
-		display: flex;
-		flex-direction: column;
-		gap: clamp(1rem, 3vw, 2rem);
 		min-height: 100dvh;
-		padding: clamp(0.75rem, 2.5vw, 1.75rem) max(4vw, 16px) clamp(2rem, 5vw, 4rem);
+		background:
+			radial-gradient(circle, #00000014 1px, transparent 1.4px) 0 0 / 6px 6px,
+			var(--paper);
 	}
-	:global(.screen .bar) {
+	:global(.strap) {
 		display: flex;
-		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
-		gap: 0.5rem 1rem;
+		gap: var(--s2);
 		min-height: 44px;
-		border-bottom: 1px solid var(--rule);
-		font-family: var(--font-ui);
+		padding: 0 var(--gutter);
+		background: var(--night);
+		color: #fff;
+		font: 700 0.95rem var(--font-ui);
 	}
-	:global(.kicker) {
-		font: 700 0.9rem var(--font-ui);
-		color: var(--ink-soft);
+	:global(.strap .text-btn) {
+		color: #fff;
+		text-decoration-color: var(--gray);
+	}
+	:global(.strap b) {
+		font: 400 1.05rem var(--font-head);
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		color: #fff;
+	}
+	/* hand-drawn marker note */
+	:global(.scrawl) {
+		font: 400 1.35rem/1.1 var(--font-hand);
+		color: var(--marker);
+	}
+	/* red marker circle around a word */
+	:global(.circled) {
+		position: relative;
+		display: inline-block;
+		padding: 0 0.25em;
+		white-space: nowrap;
+	}
+	:global(.circled::after) {
+		content: "";
+		position: absolute;
+		inset: -0.2em -0.1em -0.15em;
+		border: 2.5px solid var(--marker);
+		border-radius: 50% 45% 55% 48% / 55% 50% 45% 50%;
+		transform: rotate(-3deg);
+		pointer-events: none;
+	}
+	:global(.wrap) {
+		width: 100%;
+		max-width: calc(var(--wrap) + 2 * var(--gutter));
+		margin: 0 auto;
+		padding: var(--s4) var(--gutter) var(--s5);
+	}
+	/* red banner tag, e.g. EXCLUSIVE */
+	:global(.banner) {
+		display: inline-block;
+		padding: 2px var(--s1) 0;
+		background: var(--night);
+		color: #fff;
+		font: 400 1rem/1.35 var(--font-head);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
 	}
 	:global(.btn) {
-		min-height: 48px;
-		padding: 0 1.5rem;
-		border: 2px solid var(--ink);
-		border-radius: 0;
-		background: var(--ink);
-		color: var(--paper);
-		font: 700 1.05rem var(--font-ui);
+		display: inline-flex;
+		align-items: center;
+		gap: var(--s1);
+		min-height: 52px;
+		padding: 2px var(--s3) 0;
+		border: 0;
+		background: var(--night);
+		color: #fff;
+		font: 400 1.4rem var(--font-head);
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
 		cursor: pointer;
-		box-shadow: 4px 4px 0 var(--red);
-		transition:
-			transform 120ms ease,
-			box-shadow 120ms ease;
+		box-shadow: 4px 4px 0 var(--marker);
+		transition: transform 120ms ease;
 	}
 	:global(.btn:hover) {
 		transform: translate(-2px, -2px);
-		box-shadow: 6px 6px 0 var(--red);
 	}
 	:global(.text-btn) {
 		min-height: 44px;
@@ -187,9 +244,10 @@
 		border: 0;
 		background: none;
 		color: var(--ink);
-		font: 700 0.95rem var(--font-ui);
+		font: 700 1rem var(--font-ui);
 		text-decoration: underline;
-		text-underline-offset: 3px;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 4px;
 		cursor: pointer;
 	}
 	:global(.btn:focus-visible),
@@ -208,33 +266,39 @@
 		z-index: 50;
 		display: grid;
 		place-items: center;
-		padding: 16px;
-		background: rgb(27 26 23 / 0.55);
+		padding: var(--s2);
+		background: rgb(28 28 31 / 0.7);
 	}
 	.panel {
 		width: min(640px, 100%);
 		max-height: 85dvh;
 		overflow: auto;
-		padding: 1.25rem 1.5rem;
-		background: var(--paper);
-		border: 2px solid var(--ink);
-		box-shadow: 8px 8px 0 var(--ink);
+		padding: 0 var(--s3) var(--s3);
+		background: var(--card);
 		font-size: 1rem;
 	}
 	.panel-head {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		border-bottom: 3px double var(--rule);
+		margin: 0 calc(-1 * var(--s3)) var(--s2);
+		padding: var(--s1) var(--s3);
+		background: var(--night);
+	}
+	.panel-head .text-btn {
+		color: #fff;
 	}
 	.panel h2 {
-		margin: 0 0 0.25rem;
-		font: 900 1.75rem var(--font-head);
+		margin: 0;
+		font: 400 1.75rem var(--font-head);
+		text-transform: uppercase;
+		color: #fff;
 	}
 	.panel ol {
+		margin: 0 0 var(--s2);
 		padding-left: 1.4rem;
 		display: grid;
-		gap: 0.35rem;
+		gap: var(--s1);
 	}
 	.muted {
 		color: var(--ink-soft);
