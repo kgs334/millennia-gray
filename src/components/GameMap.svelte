@@ -70,7 +70,7 @@
 			el("circle", { cx: u / 4, cy: u / 4, r: u * r, fill: color }, p);
 			el("circle", { cx: (3 * u) / 4, cy: (3 * u) / 4, r: u * r, fill: color }, p);
 		};
-		dots("ga-gray", "#6f6e6a", 0.28);
+		dots("ga-gray", "#77767a", 0.3);
 		dots("ga-locked", "#26262a", 0.4);
 		colors.forEach((c, i) => {
 			dots(`ga-${i}-1`, c, 0.27);
@@ -617,7 +617,8 @@
 		bottom: var(--s2, 16px);
 		width: clamp(84px, 16%, 150px);
 		aspect-ratio: 1;
-		border: 4px solid var(--night);
+		border: 4px solid var(--ink);
+		box-shadow: 0 0 0 4px var(--cyan);
 		border-radius: 50%;
 		background: var(--card);
 		overflow: hidden;
@@ -645,8 +646,8 @@
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		background: var(--night);
-		border: 3px solid var(--highlight);
+		background: var(--cyan);
+		border: 3px solid var(--ink);
 	}
 	.waypoint.hidden {
 		display: none;
@@ -654,7 +655,7 @@
 	.arrow {
 		width: 0;
 		height: 0;
-		border-left: 14px solid var(--highlight);
+		border-left: 14px solid #fff;
 		border-top: 8px solid transparent;
 		border-bottom: 8px solid transparent;
 		transform: rotate(var(--ang, 0rad));
@@ -674,14 +675,15 @@
 	.wp-label::before {
 		content: "Next";
 		padding: 7px 10px 5px;
-		background: var(--highlight);
+		background: var(--yellow);
 		color: var(--ink);
 		font: 400 1rem/1 var(--font-head);
 		text-transform: uppercase;
 	}
 	.wp-label {
-		background: var(--night);
+		background: var(--cyan);
 		color: #fff;
+		border: 3px solid var(--ink);
 	}
 	.wp-label b {
 		padding: 7px 10px 5px;
@@ -699,9 +701,11 @@
 	.msg {
 		display: inline-flex;
 		align-items: stretch;
-		background: var(--night);
+		background: var(--pink);
 		color: #fff;
-		font: 400 1.5rem/1 var(--font-head);
+		border: 3px solid var(--ink);
+		font: italic 400 1.5rem/1 var(--font-head);
+		text-shadow: 2px 2px 0 var(--ink);
 		text-transform: uppercase;
 		white-space: nowrap;
 		box-shadow: 6px 6px 0 rgb(0 0 0 / 0.25);
@@ -716,17 +720,17 @@
 	.locked-msg {
 		display: grid;
 		white-space: normal;
-		background: var(--card);
+		background: var(--yellow);
 		color: var(--ink);
-		border: 0;
 		font: 700 1rem/1.35 var(--font-ui);
+		text-shadow: none;
 		text-transform: none;
 		max-width: 340px;
 	}
 	.locked-msg::before {
-		content: "Under wraps";
+		content: "Under wraps!";
 		padding: 5px 12px 3px;
-		background: var(--night);
+		background: var(--red);
 		color: #fff;
 		font: 400 1.15rem/1.2 var(--font-head);
 		text-transform: uppercase;
@@ -742,9 +746,11 @@
 		min-height: 48px;
 		padding: 4px var(--s2, 16px) 0;
 		border: 0;
-		background: var(--highlight);
+		border-left: 3px solid var(--ink);
+		background: var(--yellow);
 		color: var(--ink);
-		font: 400 1.4rem/1 var(--font-head);
+		font: italic 400 1.4rem/1 var(--font-head);
+		text-shadow: none;
 		text-transform: uppercase;
 		cursor: pointer;
 	}
@@ -765,15 +771,15 @@
 		pointer-events: auto;
 	}
 	.dpad button {
-		border: 0;
-		background: var(--night);
-		color: #fff;
+		border: 3px solid var(--ink);
+		background: var(--yellow);
+		color: var(--ink);
 		font-size: 0.9rem;
 		touch-action: none;
 	}
 	.dpad button:active {
-		background: var(--highlight);
-		color: var(--ink);
+		background: var(--pink);
+		color: #fff;
 	}
 	.d-up {
 		grid-area: 1 / 2;

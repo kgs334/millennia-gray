@@ -32,7 +32,7 @@
 		min-height: 180px;
 		border: 2px dashed var(--halftone);
 		border-radius: 0;
-		background: var(--paper-2);
+		background: #eee;
 		text-align: center;
 		font-family: var(--font-ui);
 		overflow: hidden;

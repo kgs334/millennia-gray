@@ -64,7 +64,8 @@
 		margin: 0;
 		padding: 0 var(--s2) var(--s2);
 		background: var(--card);
-		box-shadow: 6px 6px 0 rgb(0 0 0 / 0.15);
+		border: 3px solid var(--ink);
+		box-shadow: 6px 6px 0 var(--ink);
 		font-family: var(--font-ui);
 	}
 	figcaption {
@@ -72,18 +73,20 @@
 		gap: 6px;
 		margin: 0 calc(-1 * var(--s2)) var(--s2);
 		padding: var(--s1) var(--s2) 10px;
-		background: var(--night);
+		background: var(--pink);
+		border-bottom: 3px solid var(--ink);
 		color: #fff;
 		line-height: 1.1;
 	}
 	figcaption strong {
-		font: 400 1.35rem/1.1 var(--font-head);
+		font: italic 400 1.35rem/1.1 var(--font-head);
 		text-transform: uppercase;
+		text-shadow: 2px 2px 0 var(--ink);
 	}
 	.live {
 		justify-self: start;
 		padding: 3px 6px 1px;
-		background: var(--highlight);
+		background: var(--yellow);
 		color: var(--ink);
 		font: 400 0.85rem var(--font-head);
 		text-transform: uppercase;
@@ -111,7 +114,8 @@
 	}
 	.track {
 		height: 22px;
-		background: var(--paper);
+		background: var(--paper-2);
+		border: 2px solid var(--ink);
 	}
 	.fill {
 		display: block;
@@ -129,7 +133,7 @@
 		display: block;
 	}
 	.grid {
-		stroke: #bdbcb6;
+		stroke: #e3c3d3;
 		stroke-dasharray: 3 3;
 	}
 	.tick {

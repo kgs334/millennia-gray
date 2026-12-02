@@ -102,32 +102,33 @@
 
 <style>
 	/*
-	VOICE: a 2000s gossip weekly turned on the reader: the court of public opinion, and you are both judge and judged.
-	IDEA: the title is the palette. Red = throw the book, blue = let it slide, gray = the gray area. The map fills with your verdicts.
-	PICTURE: the full-screen map; covers with a white cover line; red marker circles ("circle of shame") on the words that gave you away.
-	COLOUR and TYPE: newsprint gray ground, charcoal panels, red/blue only for verdicts, yellow only as highlighter; Anton, Archivo Narrow, Permanent Marker for scribbles.
-	LAYOUT: strapline + masthead, cover-story screens, "who did it worse?" split for bias; one 8px spacing scale.
+	VOICE: a 2000s celebrity weekly (Star, Us, In Touch, J-14) turned on the reader: loud, colorful, nosy.
+	IDEA: each dilemma is its own cover story in its own color; the reader judges on a heat bar from blue (let it slide) to red (throw the book).
+	PICTURE: the full-screen map in candy colors; covers with slanted outlined cover lines, red callout tags and name tags.
+	COLOUR and TYPE: hot pink, cyan, yellow, plus one color per scenario; Anton slanted for cover lines, Archivo Narrow for text.
+	LAYOUT: color fields with white panels, labels and badges layered on top; one 8px spacing scale.
 	*/
 	:global(:root) {
 		color-scheme: light;
-		/* gray is the ground: the whole site sits in the gray area */
-		--paper: #d8d7d2;
-		--paper-2: #c9c8c2;
-		--card: #ecebe6;
-		--ink: #1c1c1f;
-		--ink-soft: #4d4c49;
-		--rule: #1c1c1f;
-		--night: #26262a;
-		/* the two poles of a verdict */
-		--red: #d42a2f;
-		--blue: #2348c8;
+		--paper: #ffd4e8;
+		--paper-2: #ffe6f2;
+		--card: #ffffff;
+		--ink: #121212;
+		--ink-soft: #4a4a4a;
+		--rule: #121212;
+		--night: #121212;
+		--pink: #ec1c8c;
+		--cyan: #00aeef;
+		--yellow: #ffe100;
+		--green: #2fae3b;
+		--red: #e8202a;
+		--blue: #1d4ed8;
 		--gray: #8c8b87;
-		/* marker and highlighter: the tabloid's (and the reader's) judgment */
-		--marker: #e0262b;
-		--highlight: #ffe14d;
+		--marker: #e8202a;
+		--highlight: #ffe100;
 		--halftone: #8f8e89;
-		--grid: #c7c6c0;
-		--focus: #ffe14d;
+		--grid: #ffb8d9;
+		--focus: #00aeef;
 		--s1: 8px;
 		--s2: 16px;
 		--s3: 24px;
@@ -138,13 +139,12 @@
 		--font-head: "Anton", Impact, "Arial Narrow Bold", sans-serif;
 		--font-ui: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
 		--font-text: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
-		--font-hand: "Permanent Marker", "Comic Sans MS", cursive;
 		--color-bg: var(--paper);
 		--color-fg: var(--ink);
 	}
 	:global(body) {
 		margin: 0;
-		background: var(--paper);
+		background: var(--pink);
 		color: var(--ink);
 		font: 500 18px/1.45 var(--font-text);
 		overflow-x: clip;
@@ -154,12 +154,12 @@
 		min-width: 0;
 	}
 
-	/* every non-map screen: strapline bar on top, content in one wrap */
+	/* every non-map screen sits on its scenario's color, with a halftone like printed ink */
 	:global(.screen) {
 		min-height: 100dvh;
 		background:
-			radial-gradient(circle, #00000014 1px, transparent 1.4px) 0 0 / 6px 6px,
-			var(--paper);
+			radial-gradient(circle, rgb(255 255 255 / 0.16) 1.6px, transparent 2px) 0 0 / 9px 9px,
+			var(--area, var(--pink));
 	}
 	:global(.strap) {
 		display: flex;
@@ -168,40 +168,17 @@
 		gap: var(--s2);
 		min-height: 44px;
 		padding: 0 var(--gutter);
-		background: var(--night);
-		color: #fff;
+		background: var(--yellow);
+		color: var(--ink);
 		font: 700 0.95rem var(--font-ui);
 	}
 	:global(.strap .text-btn) {
-		color: #fff;
-		text-decoration-color: var(--gray);
+		color: var(--ink);
 	}
 	:global(.strap b) {
-		font: 400 1.05rem var(--font-head);
+		font: italic 400 1.15rem var(--font-head);
 		text-transform: uppercase;
 		letter-spacing: 0.02em;
-		color: #fff;
-	}
-	/* hand-drawn marker note */
-	:global(.scrawl) {
-		font: 400 1.35rem/1.1 var(--font-hand);
-		color: var(--marker);
-	}
-	/* red marker circle around a word */
-	:global(.circled) {
-		position: relative;
-		display: inline-block;
-		padding: 0 0.25em;
-		white-space: nowrap;
-	}
-	:global(.circled::after) {
-		content: "";
-		position: absolute;
-		inset: -0.2em -0.1em -0.15em;
-		border: 2.5px solid var(--marker);
-		border-radius: 50% 45% 55% 48% / 55% 50% 45% 50%;
-		transform: rotate(-3deg);
-		pointer-events: none;
 	}
 	:global(.wrap) {
 		width: 100%;
@@ -209,34 +186,93 @@
 		margin: 0 auto;
 		padding: var(--s4) var(--gutter) var(--s5);
 	}
-	/* red banner tag, e.g. EXCLUSIVE */
+	/* slanted cover-line type with a black outline and drop shadow */
+	:global(.cover-type) {
+		font-family: var(--font-head);
+		font-weight: 400;
+		font-style: italic;
+		text-transform: uppercase;
+		color: var(--yellow);
+		-webkit-text-stroke: 2px var(--ink);
+		paint-order: stroke fill;
+		text-shadow: 4px 4px 0 var(--ink);
+		letter-spacing: 0.01em;
+	}
 	:global(.banner) {
 		display: inline-block;
-		padding: 2px var(--s1) 0;
-		background: var(--night);
-		color: #fff;
-		font: 400 1rem/1.35 var(--font-head);
+		padding: 3px var(--s1) 1px;
+		background: var(--ink);
+		color: var(--yellow);
+		font: italic 400 1rem/1.3 var(--font-head);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
+	}
+	/* red callout tag, like the labels pointing at a photo */
+	:global(.callout) {
+		display: inline-block;
+		padding: 2px 6px 0;
+		background: var(--red);
+		color: #fff;
+		font: 400 0.8rem/1.3 var(--font-head);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		vertical-align: 0.35em;
+		border: 1.5px solid var(--yellow);
+	}
+	/* round badge, like "Special double issue!" */
+	:global(.badge) {
+		display: inline-grid;
+		place-items: center;
+		aspect-ratio: 1;
+		padding: 10px;
+		border-radius: 50%;
+		background: var(--cyan);
+		color: #fff;
+		border: 3px solid #fff;
+		box-shadow: 0 0 0 2px var(--ink);
+		font: italic 400 1rem/1.05 var(--font-head);
+		text-transform: uppercase;
+		text-align: center;
+		text-shadow: 2px 2px 0 var(--ink);
+	}
+	/* white panel with a colored title bar */
+	:global(.panel-box) {
+		background: var(--card);
+		border: 3px solid var(--ink);
+		box-shadow: 6px 6px 0 var(--ink);
+	}
+	:global(.panel-title) {
+		margin: 0;
+		padding: var(--s1) var(--s2) 6px;
+		background: var(--pink);
+		color: #fff;
+		font: italic 400 1.4rem/1.1 var(--font-head);
+		text-transform: uppercase;
+		text-shadow: 2px 2px 0 var(--ink);
+		border-bottom: 3px solid var(--ink);
 	}
 	:global(.btn) {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--s1);
-		min-height: 52px;
-		padding: 2px var(--s3) 0;
-		border: 0;
-		background: var(--night);
-		color: #fff;
-		font: 400 1.4rem var(--font-head);
+		min-height: 54px;
+		padding: 3px var(--s3) 0;
+		border: 3px solid var(--ink);
+		background: var(--yellow);
+		color: var(--ink);
+		font: italic 400 1.45rem var(--font-head);
 		text-transform: uppercase;
 		letter-spacing: 0.02em;
 		cursor: pointer;
-		box-shadow: 4px 4px 0 var(--marker);
+		box-shadow: 5px 5px 0 var(--ink);
 		transition: transform 120ms ease;
 	}
-	:global(.btn:hover) {
+	:global(.btn:hover:not(:disabled)) {
 		transform: translate(-2px, -2px);
+	}
+	:global(.btn:disabled) {
+		opacity: 0.55;
+		cursor: not-allowed;
 	}
 	:global(.text-btn) {
 		min-height: 44px;
@@ -267,7 +303,7 @@
 		display: grid;
 		place-items: center;
 		padding: var(--s2);
-		background: rgb(28 28 31 / 0.7);
+		background: rgb(18 18 18 / 0.6);
 	}
 	.panel {
 		width: min(640px, 100%);
@@ -275,6 +311,8 @@
 		overflow: auto;
 		padding: 0 var(--s3) var(--s3);
 		background: var(--card);
+		border: 3px solid var(--ink);
+		box-shadow: 8px 8px 0 var(--ink);
 		font-size: 1rem;
 	}
 	.panel-head {
@@ -283,16 +321,15 @@
 		align-items: center;
 		margin: 0 calc(-1 * var(--s3)) var(--s2);
 		padding: var(--s1) var(--s3);
-		background: var(--night);
-	}
-	.panel-head .text-btn {
-		color: #fff;
+		background: var(--cyan);
+		border-bottom: 3px solid var(--ink);
 	}
 	.panel h2 {
 		margin: 0;
-		font: 400 1.75rem var(--font-head);
+		font: italic 400 1.75rem var(--font-head);
 		text-transform: uppercase;
 		color: #fff;
+		text-shadow: 2px 2px 0 var(--ink);
 	}
 	.panel ol {
 		margin: 0 0 var(--s2);

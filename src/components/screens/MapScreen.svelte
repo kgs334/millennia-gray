@@ -95,7 +95,7 @@
 			<h1 class="logo">
 				<span class="l-red">Red,</span>
 				<span class="l-blue">Blue</span>
-				<span class="l-gray">&amp; <span class="mill">Millennia </span>Gray</span>
+				<span class="l-gray">&amp; <span class="mill">Millennia&nbsp;</span>Gray</span>
 			</h1>
 			<div class="tools">
 				<span class="progress" aria-label="{done} of {total} filled in">
@@ -225,8 +225,9 @@
 		height: var(--top);
 		display: grid;
 		grid-template-rows: 32px minmax(0, 1fr);
-		background: var(--night);
+		background: var(--pink);
 		color: #fff;
+		border-bottom: 3px solid var(--ink);
 		z-index: 5;
 	}
 	.strapline {
@@ -235,14 +236,18 @@
 		align-items: center;
 		gap: var(--s2);
 		padding: 0 var(--gutter);
-		background: #161618;
-		color: #cfcfcf;
+		background: var(--yellow);
+		color: var(--ink);
+		border-bottom: 3px solid var(--ink);
 		font: 700 0.875rem var(--font-ui);
 		white-space: nowrap;
 		overflow: hidden;
 	}
 	.strapline b {
-		color: var(--highlight);
+		display: inline-block;
+		padding: 1px 6px 0;
+		background: var(--red);
+		color: #fff;
 		font: 400 1rem var(--font-head);
 		text-transform: uppercase;
 		margin-right: 4px;
@@ -266,9 +271,16 @@
 		text-transform: uppercase;
 		white-space: nowrap;
 	}
+	.logo {
+		font-style: italic;
+		filter: drop-shadow(3px 3px 0 var(--ink));
+	}
 	.logo > span {
 		padding: 6px 10px 2px;
 		color: #fff;
+		border: 3px solid #fff;
+		margin-left: -3px;
+		text-shadow: 2px 2px 0 rgb(0 0 0 / 0.35);
 	}
 	.l-red {
 		background: var(--red);
@@ -294,7 +306,9 @@
 	}
 	.progress b {
 		font: 400 1.4rem var(--font-head);
-		color: var(--highlight);
+		color: var(--yellow);
+		-webkit-text-stroke: 1.5px var(--ink);
+		paint-order: stroke fill;
 	}
 	.squares {
 		display: flex;
@@ -309,10 +323,10 @@
 	.tab {
 		min-height: 44px;
 		padding: 2px var(--s2) 0;
-		border: 0;
-		background: var(--highlight);
+		border: 3px solid var(--ink);
+		background: var(--yellow);
 		color: var(--ink);
-		font: 400 1.15rem var(--font-head);
+		font: italic 400 1.15rem var(--font-head);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
 		cursor: pointer;
@@ -321,9 +335,8 @@
 		background: #fff;
 	}
 	.tab.ghost {
-		background: transparent;
-		color: #fff;
-		box-shadow: inset 0 0 0 2px #fff;
+		background: #fff;
+		color: var(--ink);
 	}
 	.tab:focus-visible {
 		outline: 3px solid var(--focus);
@@ -351,11 +364,15 @@
 		z-index: 4;
 		width: min(320px, calc(100% - 2 * var(--gutter)));
 		background: var(--card);
-		box-shadow: 4px 4px 0 rgb(0 0 0 / 0.2);
+		border: 3px solid var(--ink);
+		box-shadow: 5px 5px 0 var(--ink);
 		pointer-events: none;
 	}
 	.howto .banner {
 		display: block;
+		background: var(--cyan);
+		text-shadow: 2px 2px 0 var(--ink);
+		border-bottom: 3px solid var(--ink);
 	}
 	.howto p {
 		margin: 0;
@@ -388,7 +405,8 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--card);
-		box-shadow: 8px 8px 0 rgb(0 0 0 / 0.25);
+		border: 3px solid var(--ink);
+		box-shadow: 8px 8px 0 var(--ink);
 	}
 	.drawer-head {
 		display: flex;
@@ -397,9 +415,11 @@
 		gap: var(--s1);
 		margin: 0;
 		padding: var(--s1) var(--s2) 6px;
-		background: var(--night);
+		background: var(--cyan);
 		color: #fff;
-		font: 400 1.75rem/1.1 var(--font-head);
+		border-bottom: 3px solid var(--ink);
+		text-shadow: 2px 2px 0 var(--ink);
+		font: italic 400 1.75rem/1.1 var(--font-head);
 		text-transform: uppercase;
 	}
 	.drawer-head .banner {
@@ -437,8 +457,8 @@
 		font: 400 1.5rem var(--font-head);
 	}
 	.open-num {
-		background: var(--night);
-		color: var(--highlight);
+		background: var(--pink);
+		color: #fff;
 	}
 	.entry {
 		display: grid;
@@ -484,18 +504,29 @@
 		color: var(--ink-soft);
 	}
 	.ov-name {
-		font: 400 2.6rem/1 var(--font-head);
+		font: italic 400 2.2rem/1 var(--font-head);
 		text-transform: uppercase;
+		-webkit-text-stroke: 1.5px var(--ink);
+		paint-order: stroke fill;
 	}
 	.ov-sub {
-		font: 400 1.4rem/1.1 var(--font-hand);
-		color: var(--marker);
+		justify-self: start;
+		margin-top: 4px;
+		padding: 2px 6px 0;
+		background: var(--red);
+		color: #fff;
+		font: italic 400 1rem/1.3 var(--font-head);
+		text-transform: uppercase;
 	}
 	.overall + :global(.vscale) {
 		margin-bottom: var(--s2);
 	}
 	.drawer:has(.overall) .dek {
 		margin-bottom: var(--s1);
+		font-size: 0.9rem;
+	}
+	.drawer:has(.overall) .tally {
+		margin: 12px 0;
 	}
 	.drawer:has(.overall) .index li {
 		grid-template-columns: 24px minmax(0, 1fr);

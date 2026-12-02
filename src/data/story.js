@@ -8,7 +8,7 @@
 
 // "verdict": each map area fills with the color of your answer on the blue (lenient) to red (harsh) scale.
 // "area": each map area always fills with its own `color` below.
-export const COLOR_BY = "verdict";
+export const COLOR_BY = "area";
 
 export const intro = {
 	title: "Red, Blue, and Millennia Gray",
@@ -25,9 +25,8 @@ export const scenarios = [
 		requires: [],
 		question: "How do people define what is ‘morally gray’?",
 		title: "The medicine",
-		// Each area fills with its own ink color. Each answer gets its own print
-		// texture (solid, dots, lines, crosshatch), in the order of `options`.
-		color: "#e4002b",
+		// This scenario's color: its screens and its area of the map use it.
+		color: "#e8202a",
 		// Tabloid cover lines for the scenario screen: a starburst kicker and a big headline.
 		kicker: "Shock!",
 		headline: "Desperate parent’s midnight pharmacy raid",
@@ -36,8 +35,8 @@ export const scenarios = [
 		illustration: null,
 		prompt:
 			"A parent can’t afford the medicine their sick child needs. The pharmacist won’t lower the price. Late one night, the parent breaks in and takes it.",
-		// Each answer's `lean`: -1 = let it slide (blue), 0 = right in the gray, 1 = throw the book (red).
-		// Its map area fills with that color.
+		// Each answer's `lean` is where it sits on the heat bar slider:
+		// -1 = let it slide (blue), 0 = right in the gray, 1 = throw the book (red).
 		options: [
 			{
 				id: "a", lean: -1,
@@ -87,7 +86,7 @@ export const scenarios = [
 		requires: ["medicine"],
 		question: "What are examples of morally gray characters in media?",
 		title: "The antihero",
-		color: "#0057d9",
+		color: "#1d4ed8",
 		kicker: "TV’s bad boy",
 		headline: "Why can’t we stop rooting for him?",
 		illustration: null,
@@ -129,7 +128,7 @@ export const scenarios = [
 		requires: ["medicine"],
 		question: "What actions or behaviors typically carry more moral weight?",
 		title: "The wedding",
-		color: "#ff2d95",
+		color: "#e5157f",
 		kicker: "Wedding war!",
 		headline: "Sister bans boyfriend, so sibling skips the big day",
 		illustration: null,
@@ -162,7 +161,7 @@ export const scenarios = [
 		requires: ["antihero", "wedding"],
 		question: "Which groups of people are typically judged more harshly in public opinion?",
 		title: "The weekend away",
-		color: "#ffc400",
+		color: "#0090c8",
 		kicker: "Parent shamed?",
 		headline: "Jets off for the weekend and leaves the kids behind!",
 		illustration: null,
@@ -204,7 +203,7 @@ export const scenarios = [
 		requires: ["weekend"],
 		question: "Are political and cultural events tied to what is considered ethical or acceptable?",
 		title: "The old posts",
-		color: "#8b2fc9",
+		color: "#7b2fbf",
 		kicker: "Cancelled?",
 		headline: "Star’s old posts resurface. Should they be fired?",
 		illustration: null,

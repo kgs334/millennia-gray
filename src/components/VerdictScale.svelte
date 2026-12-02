@@ -60,7 +60,8 @@
 		bottom: calc(100% + 2px);
 		left: 50%;
 		transform: translateX(-50%);
-		font: 400 1rem/1 var(--font-hand);
+		font: italic 400 1rem/1 var(--font-head);
+		text-transform: uppercase;
 		color: var(--ink);
 		white-space: nowrap;
 	}
