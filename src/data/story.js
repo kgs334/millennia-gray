@@ -1,13 +1,4 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// ALL THE CONTENT LIVES HERE. Edit this file to change scenarios, text,
-// dropdowns/sliders and charts without touching any components.
-//
-// "TK" = text to come.
-// Scenario i (0-based) is opened by clicking region-(i+1) on the map.
-// ─────────────────────────────────────────────────────────────────────────────
 
-// "verdict": each map area fills with the color of your answer on the blue (lenient) to red (harsh) scale.
-// "area": each map area always fills with its own `color` below.
 export const COLOR_BY = "area";
 
 export const intro = {
@@ -15,7 +6,7 @@ export const intro = {
 	dek: "Every gray area on this map is a moral dilemma. Find one, make the call, explain yourself.",
 	edition: "Five dilemmas. You’re the judge, and you’re being judged.",
 	finished:
-		"Placeholder: one or two sentences on what the full picture means, and how readers like you compare. TK."
+		"Placeholder: one or two sentences on what the full picture means, and how readers like you compare."
 };
 
 export const scenarios = [
@@ -41,17 +32,17 @@ export const scenarios = [
 			{
 				id: "a", lean: -1,
 				label: "That’s justified",
-				blurb: "You sided with breaking the rule. Placeholder: what share of people in the data made the same call, and who they were. TK."
+				blurb: "You sided with breaking the rule. Placeholder: what share of people in the data made the same call, and who they were."
 			},
 			{
 				id: "b", lean: 0,
 				label: "Wrong, but I understand it",
-				blurb: "You called it wrong but forgivable, the textbook gray area. Placeholder: how many people in the data landed here too. TK."
+				blurb: "You called it wrong but forgivable, the textbook gray area. Placeholder: how many people in the data landed here too."
 			},
 			{
 				id: "c", lean: 1,
 				label: "That’s still wrong",
-				blurb: "You held the line on the law. Placeholder: what share of people in the data made the same call, and who they were. TK."
+				blurb: "You held the line on the law. Placeholder: what share of people in the data made the same call, and who they were."
 			}
 		],
 		// Bias variables: dropdowns ("select") and sliders ("range").
@@ -93,10 +84,10 @@ export const scenarios = [
 		prompt:
 			"A TV show’s main character is a teacher who starts selling drugs to pay for cancer treatment. Five seasons later, people have died because of him. Do you still root for him?",
 		options: [
-			{ id: "a", lean: -1, label: "Yes, all the way", blurb: "You stuck with him to the end. Placeholder: how audience ratings held up for shows like this. TK." },
-			{ id: "b", lean: -0.35, label: "Yes, but I feel bad about it", blurb: "You kept watching with a guilty conscience. Placeholder: TK." },
-			{ id: "c", lean: 0.35, label: "I did, until a point", blurb: "You turned on him partway through. Placeholder: where audiences in the data turned on similar characters. TK." },
-			{ id: "d", lean: 1, label: "Never rooted for him", blurb: "You never bought it. Placeholder: TK." }
+			{ id: "a", lean: -1, label: "Yes, all the way", blurb: "You stuck with him to the end. Placeholder: how audience ratings held up for shows like this." },
+			{ id: "b", lean: -0.35, label: "Yes, but I feel bad about it", blurb: "You kept watching with a guilty conscience. Placeholder." },
+			{ id: "c", lean: 0.35, label: "I did, until a point", blurb: "You turned on him partway through. Placeholder: where audiences in the data turned on similar characters." },
+			{ id: "d", lean: 1, label: "Never rooted for him", blurb: "You never bought it. Placeholder." }
 		],
 		controls: [
 			{ id: "gender", type: "select", label: "Character’s gender", options: ["Man", "Woman"] },
@@ -135,10 +126,10 @@ export const scenarios = [
 		prompt:
 			"Your sister is getting married but won’t let you bring your partner of three years, because she doesn’t like them. You skip the wedding.",
 		options: [
-			{ id: "a", lean: -1, label: "You’re not wrong", blurb: "You sided with the poster. On r/AmItheAsshole that’s ‘NTA’. Placeholder: how often wedding posts get this verdict. TK." },
-			{ id: "b", lean: 1, label: "You’re wrong", blurb: "You sided with the sister (‘YTA’). Placeholder: how often wedding posts get this verdict. TK." },
-			{ id: "c", lean: 0.5, label: "Everyone’s wrong here", blurb: "Your verdict was ‘ESH’: everyone sucks here. Placeholder: TK." },
-			{ id: "d", lean: -0.5, label: "No one’s wrong here", blurb: "Your verdict was ‘NAH’: no one is in the wrong. Placeholder: TK." }
+			{ id: "a", lean: -1, label: "You’re not wrong", blurb: "You sided with the poster. On r/AmItheAsshole that’s ‘NTA’. Placeholder: how often wedding posts get this verdict." },
+			{ id: "b", lean: 1, label: "You’re wrong", blurb: "You sided with the sister (‘YTA’). Placeholder: how often wedding posts get this verdict." },
+			{ id: "c", lean: 0.5, label: "Everyone’s wrong here", blurb: "Your verdict was ‘ESH’: everyone sucks here. Placeholder." },
+			{ id: "d", lean: -0.5, label: "No one’s wrong here", blurb: "Your verdict was ‘NAH’: no one is in the wrong. Placeholder." }
 		],
 		controls: [
 			{ id: "poster", type: "select", label: "Who posted the story", options: ["A woman", "A man"] },
@@ -168,9 +159,9 @@ export const scenarios = [
 		prompt:
 			"A parent leaves their two young kids with the grandparents for a long weekend so they can go on a trip with friends.",
 		options: [
-			{ id: "a", lean: -1, label: "Totally fine", blurb: "You said the trip was fine. Placeholder: whether people judged mothers and fathers differently in the data. TK." },
-			{ id: "b", lean: 0, label: "Fine, but not too often", blurb: "You said it’s okay once in a while. Placeholder: TK." },
-			{ id: "c", lean: 1, label: "Kind of selfish", blurb: "You called it selfish. Placeholder: whether people judged mothers and fathers differently in the data. TK." }
+			{ id: "a", lean: -1, label: "Totally fine", blurb: "You said the trip was fine. Placeholder: whether people judged mothers and fathers differently in the data." },
+			{ id: "b", lean: 0, label: "Fine, but not too often", blurb: "You said it’s okay once in a while. Placeholder." },
+			{ id: "c", lean: 1, label: "Kind of selfish", blurb: "You called it selfish. Placeholder: whether people judged mothers and fathers differently in the data." }
 		],
 		controls: [
 			{ id: "parent", type: "select", label: "Who went on the trip", options: ["A mother", "A father"] },
@@ -210,9 +201,9 @@ export const scenarios = [
 		prompt:
 			"A celebrity’s offensive posts from twelve years ago resurface. They apologize. Should they lose their job over it?",
 		options: [
-			{ id: "a", lean: 1, label: "Yes, there are consequences", blurb: "You said they should go. Placeholder: how that view has shifted over time. TK." },
-			{ id: "b", lean: 0, label: "Depends what they do next", blurb: "You said it depends on what they do now. Placeholder: TK." },
-			{ id: "c", lean: -1, label: "No, people change", blurb: "You said they should stay. Placeholder: how that view has shifted over time. TK." }
+			{ id: "a", lean: 1, label: "Yes, there are consequences", blurb: "You said they should go. Placeholder: how that view has shifted over time." },
+			{ id: "b", lean: 0, label: "Depends what they do next", blurb: "You said it depends on what they do now. Placeholder." },
+			{ id: "c", lean: -1, label: "No, people change", blurb: "You said they should stay. Placeholder: how that view has shifted over time." }
 		],
 		controls: [
 			{ id: "gender", type: "select", label: "Celebrity’s gender", options: ["Woman", "Man"] },
