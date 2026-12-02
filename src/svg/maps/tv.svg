@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+	<!-- PLACEHOLDER: the color bars of an old TV test pattern; zooms out to the TV set.
+	     Needs id="region-1"…"region-5" on the clickable shapes and id="reveal" on the group shown at the end. -->
+	<g id="reveal" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+		<rect x="140" y="230" width="720" height="500" rx="60" />
+		<rect x="205" y="275" width="590" height="380" rx="40" />
+		<path d="M380 230 L300 90 M620 230 L700 90" />
+		<circle cx="300" cy="90" r="10" /><circle cx="700" cy="90" r="10" />
+		<circle cx="420" cy="695" r="10" /><circle cx="580" cy="695" r="10" />
+		<path d="M230 730 L200 830 M770 730 L800 830" />
+		<text x="500" y="905" text-anchor="middle" font-size="40" font-family="Georgia, serif" font-style="italic" fill="currentColor" stroke="none">Please stand by</text>
+	</g>
+	<g id="regions">
+		<rect id="region-1" x="230" y="300" width="108" height="330" />
+		<rect id="region-2" x="338" y="300" width="108" height="330" />
+		<rect id="region-3" x="446" y="300" width="108" height="330" />
+		<rect id="region-4" x="554" y="300" width="108" height="330" />
+		<rect id="region-5" x="662" y="300" width="108" height="330" />
+	</g>
+</svg>
