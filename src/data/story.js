@@ -32,17 +32,17 @@ export const scenarios = [
 			{
 				id: "a", lean: -1,
 				label: "That’s justified",
-				blurb: "You sided with breaking the rule. Placeholder: what share of people in the data made the same call, and who they were."
+				blurb: "You sided with breaking the rule."
 			},
 			{
 				id: "b", lean: 0,
 				label: "Wrong, but I understand it",
-				blurb: "You called it wrong but forgivable, the textbook gray area. Placeholder: how many people in the data landed here too."
+				blurb: "You called it wrong but forgivable, the textbook gray area."
 			},
 			{
 				id: "c", lean: 1,
 				label: "That’s still wrong",
-				blurb: "You held the line on the law. Placeholder: what share of people in the data made the same call, and who they were."
+				blurb: "You held the line on the law."
 			}
 		],
 		// Bias variables: dropdowns ("select") and sliders ("range").
@@ -84,10 +84,10 @@ export const scenarios = [
 		prompt:
 			"A TV show’s main character is a teacher who starts selling drugs to pay for cancer treatment. Five seasons later, people have died because of him. Do you still root for him?",
 		options: [
-			{ id: "a", lean: -1, label: "Yes, all the way", blurb: "You stuck with him to the end. Placeholder: how audience ratings held up for shows like this." },
-			{ id: "b", lean: -0.35, label: "Yes, but I feel bad about it", blurb: "You kept watching with a guilty conscience. Placeholder." },
-			{ id: "c", lean: 0.35, label: "I did, until a point", blurb: "You turned on him partway through. Placeholder: where audiences in the data turned on similar characters." },
-			{ id: "d", lean: 1, label: "Never rooted for him", blurb: "You never bought it. Placeholder." }
+			{ id: "a", lean: -1, label: "Yes, all the way", blurb: "You stuck with him to the end." },
+			{ id: "b", lean: -0.35, label: "Yes, but I feel bad about it", blurb: "You kept watching with a guilty conscience." },
+			{ id: "c", lean: 0.35, label: "I did, until a point", blurb: "You turned on him partway through." },
+			{ id: "d", lean: 1, label: "Never rooted for him", blurb: "You never bought it." }
 		],
 		controls: [
 			{ id: "gender", type: "select", label: "Character’s gender", options: ["Man", "Woman"] },
